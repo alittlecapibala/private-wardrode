@@ -268,9 +268,9 @@ if ($("signOutBtn")) {
   $("signOutBtn").addEventListener("click", signOut);
 }
 supabase.auth.onAuthStateChange((_event, session) => {
+ if ($("signOutBtn")) {
   $("signOutBtn").classList.toggle("hidden", !session);
-});
-
+}
 function showPage(pageId) {
   ["homePage","addPage","wardrobePage"].forEach(id =>
     $(id).classList.toggle("hidden",id !== pageId)
