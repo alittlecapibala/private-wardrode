@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -6,79 +5,259 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f1e9">
 <title>PRIVATE 衣橱</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f1e9;color:#292820;font-family:Arial,"Microsoft YaHei",sans-serif}
-header{padding:25px 22px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-family:Georgia,serif;font-size:23px;letter-spacing:4px}
-.sub{font-size:9px;letter-spacing:3px;color:#9b9589;margin-top:6px}
-.avatar{width:40px;height:40px;border-radius:50%;background:#e5ddcf;display:grid;place-items:center}
-main{max-width:650px;margin:auto;padding:10px 20px 100px}
-
-<section id="authPanel" class="panel">
-  <h3>PRIVATE 账号中心</h3>
-  <p class="desc">登录你的专属账号，管理私人衣橱。</p>
-
-  <label>电子邮箱</label>
-  <input id="authEmail" type="email" placeholder="请输入邮箱">
-
-  <label>登录密码</label>
-  <input id="authPassword" type="password" placeholder="请输入密码">
-
-  <div class="actions">
-    <button id="signUpBtn" type="button">注册账号</button>
-    <button id="signInBtn" type="button" class="secondary">登录</button>
-  </div>
-
-  <div id="authStatus" class="status"></div>
-  <button id="signOutBtn" type="button" class="secondary hidden">退出登录</button>
-</section>
+body{
+  margin:0;
+  background:#f5f1e9;
+  color:#292820;
+  font-family:Arial,"Microsoft YaHei",sans-serif
+}
+header{
+  padding:25px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center
+}
+.logo{
+  font-family:Georgia,serif;
+  font-size:23px;
+  letter-spacing:4px
+}
+.sub{
+  font-size:9px;
+  letter-spacing:3px;
+  color:#9b9589;
+  margin-top:6px
+}
+.avatar{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#e5ddcf;
+  display:grid;
+  place-items:center
+}
+main{
+  max-width:650px;
+  margin:auto;
+  padding:10px 20px 100px
+}
 .welcome{margin:25px 0}
-.welcome small{letter-spacing:3px;color:#9b9589}
-h1{font:normal 38px Georgia,serif;line-height:1.2}
-.desc{font-size:13px;color:#898477;line-height:1.8}
-.hero{background:#e8dfd1;padding:30px 25px;margin:25px 0;border-radius:4px}
-.hero small{letter-spacing:3px;color:#887e6e}
-.hero h2{font:normal 29px Georgia,serif;line-height:1.3}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:30px 0 15px}
-.section-title h3{font-size:16px;font-weight:500}
-.section-title span{font-size:10px;color:#aaa295;letter-spacing:2px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.category{background:#fffefa;padding:17px;border:1px solid #eee9df;cursor:pointer}
+.welcome small{
+  letter-spacing:3px;
+  color:#9b9589
+}
+h1{
+  font:normal 38px Georgia,serif;
+  line-height:1.2
+}
+.desc{
+  font-size:13px;
+  color:#898477;
+  line-height:1.8
+}
+.hero{
+  background:#e8dfd1;
+  padding:30px 25px;
+  margin:25px 0;
+  border-radius:4px
+}
+.hero small{
+  letter-spacing:3px;
+  color:#887e6e
+}
+.hero h2{
+  font:normal 29px Georgia,serif;
+  line-height:1.3
+}
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:30px 0 15px
+}
+.section-title h3{
+  font-size:16px;
+  font-weight:500
+}
+.section-title span{
+  font-size:10px;
+  color:#aaa295;
+  letter-spacing:2px
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px
+}
+.category{
+  background:#fffefa;
+  padding:17px;
+  border:1px solid #eee9df;
+  cursor:pointer
+}
 .category .emoji{font-size:24px}
-.category strong{display:block;font-size:13px;margin-top:12px}
-.category small{color:#aaa295;font-size:10px}
-.panel{background:#fffefa;border:1px solid #eae5db;padding:20px;margin-top:20px}
-.panel h3{font-weight:500;font-size:17px;margin-top:0}
-label{display:block;font-size:12px;color:#777064;margin:15px 0 7px}
-input,select{width:100%;padding:12px;border:1px solid #e5dfd4;background:#faf9f5;font-size:14px;color:#333;border-radius:2px}
-input[type=file]{padding:10px;font-size:12px}
-button{border:0;padding:13px 17px;background:#292820;color:white;font-size:13px;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}
-.secondary{background:#e9e3d8;color:#39362f}
-.actions{display:flex;gap:10px;margin-top:17px}
+.category strong{
+  display:block;
+  font-size:13px;
+  margin-top:12px
+}
+.category small{
+  color:#aaa295;
+  font-size:10px
+}
+.panel{
+  background:#fffefa;
+  border:1px solid #eae5db;
+  padding:20px;
+  margin-top:20px
+}
+.panel h3{
+  font-weight:500;
+  font-size:17px;
+  margin-top:0
+}
+label{
+  display:block;
+  font-size:12px;
+  color:#777064;
+  margin:15px 0 7px
+}
+input,select{
+  width:100%;
+  padding:12px;
+  border:1px solid #e5dfd4;
+  background:#faf9f5;
+  font-size:14px;
+  color:#333;
+  border-radius:2px
+}
+input[type=file]{
+  padding:10px;
+  font-size:12px
+}
+button{
+  border:0;
+  padding:13px 17px;
+  background:#292820;
+  color:white;
+  font-size:13px;
+  cursor:pointer
+}
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed
+}
+.secondary{
+  background:#e9e3d8;
+  color:#39362f
+}
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:17px
+}
 .actions button{flex:1}
-.status{font-size:12px;color:#8b806d;line-height:1.7;margin-top:12px;white-space:pre-wrap}
-.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.status{
+  font-size:12px;
+  color:#8b806d;
+  line-height:1.7;
+  margin-top:12px;
+  white-space:pre-wrap
+}
+.preview-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:15px
+}
 .preview-card{min-width:0}
-.preview-card small{display:block;color:#8e877b;margin-bottom:8px}
-.preview-image{width:100%;aspect-ratio:1/1;object-fit:contain;background:#eeeae2;border:1px solid #e8e2d8}
+.preview-card small{
+  display:block;
+  color:#8e877b;
+  margin-bottom:8px
+}
+.preview-image{
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:contain;
+  background:#eeeae2;
+  border:1px solid #e8e2d8
+}
 .cream-image{background:#f0eadd}
-.saved-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
-.saved-card{background:#fffefa;border:1px solid #eae5db;padding:9px;min-width:0}
-.saved-card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f0eadd}
-.saved-card strong{display:block;font-size:13px;margin:8px 0 4px}
-.saved-card small{color:#999084;font-size:11px}
-.delete-btn{background:#eee8de;color:#554d42;padding:8px;margin-top:8px;width:100%;font-size:11px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#faf9f5;border-top:1px solid #e9e4da;display:flex;justify-content:space-around;padding:13px 4px 18px}
-.bottom div{text-align:center;color:#928c80;font-size:10px}
-.bottom b{display:block;font-size:19px;margin-bottom:4px;font-weight:400}
+.saved-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:13px
+}
+.saved-card{
+  background:#fffefa;
+  border:1px solid #eae5db;
+  padding:9px;
+  min-width:0
+}
+.saved-card img{
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:contain;
+  background:#f0eadd
+}
+.saved-card strong{
+  display:block;
+  font-size:13px;
+  margin:8px 0 4px
+}
+.saved-card small{
+  color:#999084;
+  font-size:11px
+}
+.delete-btn{
+  background:#eee8de;
+  color:#554d42;
+  padding:8px;
+  margin-top:8px;
+  width:100%;
+  font-size:11px
+}
+.bottom{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#faf9f5;
+  border-top:1px solid #e9e4da;
+  display:flex;
+  justify-content:space-around;
+  padding:13px 4px 18px
+}
+.bottom div{
+  text-align:center;
+  color:#928c80;
+  font-size:10px;
+  cursor:pointer
+}
+.bottom b{
+  display:block;
+  font-size:19px;
+  margin-bottom:4px;
+  font-weight:400
+}
 .bottom .active{color:#292820}
 .hidden{display:none!important}
-.empty{font-size:12px;color:#aaa295;padding:20px 0}
-@media(max-width:380px){h1{font-size:32px}.panel{padding:14px}}
+.empty{
+  font-size:12px;
+  color:#aaa295;
+  padding:20px 0
+}
+@media(max-width:380px){
+  h1{font-size:32px}
+  .panel{padding:14px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -90,7 +269,33 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </header>
 
 <main>
+
+  <!-- 账号中心 -->
+  <section id="authPanel" class="panel">
+    <h3>PRIVATE 账号中心</h3>
+    <p class="desc">登录你的专属账号，管理私人衣橱。</p>
+
+    <label>电子邮箱</label>
+    <input id="authEmail" type="email" placeholder="请输入邮箱">
+
+    <label>登录密码</label>
+    <input id="authPassword" type="password" placeholder="请输入密码">
+
+    <div class="actions">
+      <button id="signUpBtn" type="button">注册账号</button>
+      <button id="signInBtn" type="button" class="secondary">登录</button>
+    </div>
+
+    <div id="authStatus" class="status"></div>
+
+    <button id="signOutBtn" type="button" class="secondary hidden">
+      退出登录
+    </button>
+  </section>
+
+  <!-- 首页 -->
   <section id="homePage">
+
     <div class="welcome">
       <small>WELCOME TO YOUR PRIVATE SPACE</small>
       <h1>Your Style,<br>Your Story.</h1>
@@ -104,14 +309,19 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </div>
 
     <div class="section-title">
-      <h3>我的衣橱</h3><span>MY COLLECTION</span>
+      <h3>我的衣橱</h3>
+      <span>MY COLLECTION</span>
     </div>
+
     <div class="grid" id="categoryGrid"></div>
   </section>
 
+  <!-- 添加衣物 -->
   <section id="addPage" class="hidden">
+
     <div class="section-title">
-      <h3>添加衣物</h3><span>NEW ITEM</span>
+      <h3>添加衣物</h3>
+      <span>NEW ITEM</span>
     </div>
 
     <div class="panel">
@@ -145,36 +355,50 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <input id="itemPrice" type="number" min="0" placeholder="请输入价格">
 
       <div class="actions">
-        <button id="processBtn" type="button">AI 去除背景</button>
+        <button id="processBtn" type="button">美化照片</button>
       </div>
-      <div id="status" class="status">选择照片后，点击 AI 去除背景。</div>
+
+      <div id="status" class="status">
+        选择照片后，点击美化照片。
+      </div>
 
       <div id="previewArea" class="hidden">
+
         <div class="preview-grid">
           <div class="preview-card">
             <small>原始照片</small>
             <img id="originalPreview" class="preview-image">
           </div>
+
           <div class="preview-card">
             <small>PRIVATE 米白效果</small>
             <img id="resultPreview" class="preview-image cream-image">
           </div>
         </div>
+
         <div class="actions">
           <button id="saveBtn" type="button">确认保存</button>
           <button id="cancelBtn" type="button" class="secondary">放弃预览</button>
         </div>
+
       </div>
     </div>
   </section>
 
+  <!-- 衣橱 -->
   <section id="wardrobePage" class="hidden">
     <div class="section-title">
-      <h3 id="wardrobeTitle">我的衣橱</h3><span>COLLECTION</span>
+      <h3 id="wardrobeTitle">我的衣橱</h3>
+      <span>COLLECTION</span>
     </div>
+
     <div id="savedGrid" class="saved-grid"></div>
-    <div id="emptyMessage" class="empty">这里还没有衣物，点击添加开始建立你的衣橱。</div>
+
+    <div id="emptyMessage" class="empty">
+      这里还没有衣物，点击添加开始建立你的衣橱。
+    </div>
   </section>
+
 </main>
 
 <nav class="bottom">
@@ -186,12 +410,23 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </nav>
 
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";import { removeBackground } from
-  "https://esm.sh/@imgly/background-removal@1.7.0";
-const SUPABASE_URL = "https://avxrsutcogenlaqotngp.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_IpI2NDOw6xvTbgsIVeL25w_SWHt9YGx";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+// Supabase
+import { createClient } from
+  "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL =
+  "https://avxrsutcogenlaqotngp.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_IpI2NDOw6xvTbgsIVeL25w_SWHt9YGx";
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// 分类
 const categories = [
   ["👕","上衣","TOPS"],
   ["👖","裤装","BOTTOMS"],
@@ -211,13 +446,19 @@ let originalURL = null;
 let processedURL = null;
 let db = null;
 
-  
+
+// ======================
+// 账号功能
+// ======================
+
 async function signUp() {
+
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
 
   if (!email || password.length < 6) {
-    $("authStatus").textContent = "请输入有效邮箱和至少6位密码。";
+    $("authStatus").textContent =
+      "请输入有效邮箱和至少6位密码。";
     return;
   }
 
@@ -233,9 +474,17 @@ async function signUp() {
     : "注册请求已提交，请检查邮箱完成验证。";
 }
 
+
 async function signIn() {
+
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
+
+  if (!email || !password) {
+    $("authStatus").textContent =
+      "请输入邮箱和密码。";
+    return;
+  }
 
   $("authStatus").textContent = "正在登录……";
 
@@ -249,38 +498,60 @@ async function signIn() {
     : "登录成功！欢迎回来。";
 }
 
+
 async function signOut() {
+
   const { error } = await supabase.auth.signOut();
+
   $("authStatus").textContent = error
     ? "退出失败：" + error.message
     : "已退出登录。";
 }
 
-if ($("signUpBtn")) {
-  $("signUpBtn").addEventListener("click", signUp);
-}
 
-if ($("signInBtn")) {
-  $("signInBtn").addEventListener("click", signIn);
-}
+// 绑定账号按钮
+$("signUpBtn").addEventListener("click", signUp);
+$("signInBtn").addEventListener("click", signIn);
+$("signOutBtn").addEventListener("click", signOut);
 
-if ($("signOutBtn")) {
-  $("signOutBtn").addEventListener("click", signOut);
-}
+
+// 监听登录状态
 supabase.auth.onAuthStateChange((_event, session) => {
- if ($("signOutBtn")) {
-  $("signOutBtn").classList.toggle("hidden", !session);
-}
+
+  const signOutButton = $("signOutBtn");
+
+  if (signOutButton) {
+    signOutButton.classList.toggle("hidden", !session);
+  }
+
+});
+
+
+// ======================
+// 页面切换
+// ======================
+
 function showPage(pageId) {
+
   ["homePage","addPage","wardrobePage"].forEach(id =>
-    $(id).classList.toggle("hidden",id !== pageId)
+    $(id).classList.toggle("hidden", id !== pageId)
   );
+
   document.querySelectorAll(".bottom div").forEach(el =>
-    el.classList.toggle("active",el.dataset.page === pageId)
+    el.classList.toggle(
+      "active",
+      el.dataset.page === pageId
+    )
   );
 }
+
+
+// ======================
+// 分类显示
+// ======================
 
 function renderCategories() {
+
   $("categoryGrid").innerHTML = categories.map(c => `
     <div class="category" data-category="${c[1]}">
       <div class="emoji">${c[0]}</div>
@@ -290,272 +561,485 @@ function renderCategories() {
   `).join("");
 
   document.querySelectorAll(".category").forEach(el => {
+
     el.addEventListener("click", () => {
       showWardrobe(el.dataset.category);
     });
+
   });
 }
 
+
+// ======================
+// 本地数据库
+// ======================
+
 function openDatabase() {
-  return new Promise((resolve,reject) => {
-    const request = indexedDB.open("PrivateWardrobeDB",1);
+
+  return new Promise((resolve, reject) => {
+
+    const request = indexedDB.open(
+      "PrivateWardrobeDB",
+      1
+    );
+
     request.onupgradeneeded = () => {
+
       const database = request.result;
+
       if (!database.objectStoreNames.contains("items")) {
-        database.createObjectStore("items",{keyPath:"id"});
+        database.createObjectStore("items", {
+          keyPath: "id"
+        });
       }
+
     };
+
     request.onsuccess = () => {
       db = request.result;
       resolve(db);
     };
+
     request.onerror = () => reject(request.error);
+
   });
 }
+
 
 function saveRecord(record) {
-  return new Promise((resolve,reject) => {
-    const tx = db.transaction("items","readwrite");
+
+  return new Promise((resolve, reject) => {
+
+    const tx = db.transaction("items", "readwrite");
+
     tx.objectStore("items").put(record);
+
     tx.oncomplete = resolve;
     tx.onerror = () => reject(tx.error);
+
   });
 }
+
 
 function getRecords() {
-  return new Promise((resolve,reject) => {
-    const tx = db.transaction("items","readonly");
+
+  return new Promise((resolve, reject) => {
+
+    const tx = db.transaction("items", "readonly");
+
     const request = tx.objectStore("items").getAll();
+
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
+
   });
 }
+
 
 function deleteRecord(id) {
-  return new Promise((resolve,reject) => {
-    const tx = db.transaction("items","readwrite");
+
+  return new Promise((resolve, reject) => {
+
+    const tx = db.transaction("items", "readwrite");
+
     tx.objectStore("items").delete(id);
+
     tx.oncomplete = resolve;
     tx.onerror = () => reject(tx.error);
+
   });
 }
 
+
+// ======================
+// 图片预览
+// ======================
+
 function clearPreview() {
+
   processedBlob = null;
+
   $("previewArea").classList.add("hidden");
-  if (originalURL) URL.revokeObjectURL(originalURL);
-  if (processedURL) URL.revokeObjectURL(processedURL);
+
+  if (originalURL) {
+    URL.revokeObjectURL(originalURL);
+  }
+
+  if (processedURL) {
+    URL.revokeObjectURL(processedURL);
+  }
+
   originalURL = null;
   processedURL = null;
 }
 
+
+// ======================
+// 米白背景美化
+// ======================
+
 function compositeOnCream(foregroundBlob) {
-  return new Promise(async (resolve,reject) => {
+
+  return new Promise(async (resolve, reject) => {
+
     try {
+
       const image = await createImageBitmap(foregroundBlob);
+
       const canvas = document.createElement("canvas");
+
       canvas.width = image.width;
       canvas.height = image.height;
+
       const ctx = canvas.getContext("2d");
 
-      // PRIVATE 专属高级米白色背景
       ctx.fillStyle = "#F0EADD";
-      ctx.fillRect(0,0,canvas.width,canvas.height);
 
-      // 柔和自然阴影
+      ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
       ctx.save();
+
       ctx.shadowColor = "rgba(75,62,45,0.16)";
-      ctx.shadowBlur = Math.max(8,canvas.width * 0.018);
-      ctx.shadowOffsetY = Math.max(3,canvas.height * 0.012);
-      ctx.drawImage(image,0,0);
+      ctx.shadowBlur = Math.max(8, canvas.width * 0.018);
+      ctx.shadowOffsetY = Math.max(3, canvas.height * 0.012);
+
+      ctx.drawImage(image, 0, 0);
+
       ctx.restore();
 
       canvas.toBlob(blob => {
-        if (blob) resolve(blob);
-        else reject(new Error("图片生成失败"));
-      },"image/jpeg",0.92);
+
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error("图片生成失败"));
+        }
+
+      }, "image/jpeg", 0.92);
+
     } catch(error) {
+
       reject(error);
+
     }
+
   });
 }
 
-$("photoInput").addEventListener("change",event => {
+
+// 选择照片
+$("photoInput").addEventListener("change", event => {
+
   clearPreview();
+
   originalFile = event.target.files[0] || null;
+
   if (!originalFile) return;
 
   if (!originalFile.type.startsWith("image/")) {
+
     $("status").textContent = "请选择图片文件。";
     originalFile = null;
     return;
+
   }
 
   if (originalFile.size > 15 * 1024 * 1024) {
-    $("status").textContent = "照片太大了，请选择小于15MB的图片。";
+
+    $("status").textContent =
+      "照片太大了，请选择小于15MB的图片。";
+
     originalFile = null;
     return;
+
   }
 
-  $("status").textContent = "照片已选择，可以开始 AI 抠图。";
+  $("status").textContent =
+    "照片已选择，可以开始美化。";
+
 });
 
 
- 
-$("processBtn").addEventListener("click",async () => {
+// 开始美化
+$("processBtn").addEventListener("click", async () => {
+
   if (!originalFile) {
-    $("status").textContent = "请先选择一张衣物照片。";
+
+    $("status").textContent =
+      "请先选择一张衣物照片。";
+
     return;
+
   }
 
   $("processBtn").disabled = true;
   $("saveBtn").disabled = true;
+
   processedBlob = null;
-  $("status").textContent = "正在美化照片，请稍候……";
+
+  $("status").textContent =
+    "正在美化照片，请稍候……";
 
   try {
+
     processedBlob = await compositeOnCream(originalFile);
 
-    if (originalURL) URL.revokeObjectURL(originalURL);
-    if (processedURL) URL.revokeObjectURL(processedURL);
+    if (originalURL) {
+      URL.revokeObjectURL(originalURL);
+    }
+
+    if (processedURL) {
+      URL.revokeObjectURL(processedURL);
+    }
 
     originalURL = URL.createObjectURL(originalFile);
     processedURL = URL.createObjectURL(processedBlob);
 
     $("originalPreview").src = originalURL;
     $("resultPreview").src = processedURL;
+
     $("previewArea").classList.remove("hidden");
+
     $("status").textContent =
       "照片美化完成！满意后点击「确认保存」。";
 
   } catch(error) {
+
     console.error(error);
+
     $("status").textContent =
       "照片美化失败，请重新选择照片后重试。";
+
   } finally {
+
     $("processBtn").disabled = false;
     $("saveBtn").disabled = !processedBlob;
+
   }
+
 });
 
 
-$("saveBtn").addEventListener("click",async () => {
+// ======================
+// 保存衣物
+// ======================
+
+$("saveBtn").addEventListener("click", async () => {
+
   if (!processedBlob) return;
 
   const name = $("itemName").value.trim();
+
   if (!name) {
-    $("status").textContent = "请先填写衣物名称。";
+
+    $("status").textContent =
+      "请先填写衣物名称。";
+
     $("itemName").focus();
+
     return;
+
   }
 
   $("saveBtn").disabled = true;
+
   $("status").textContent = "正在保存衣物……";
 
   try {
+
     const record = {
-      id:Date.now().toString() + Math.random().toString(16).slice(2),
+
+      id:
+        Date.now().toString() +
+        Math.random().toString(16).slice(2),
+
       name,
-      category:$("itemCategory").value,
-      brand:$("itemBrand").value.trim(),
-      color:$("itemColor").value.trim(),
-      price:$("itemPrice").value,
-      image:processedBlob,
-      original:originalFile,
-      createdAt:new Date().toISOString()
+
+      category: $("itemCategory").value,
+
+      brand: $("itemBrand").value.trim(),
+
+      color: $("itemColor").value.trim(),
+
+      price: $("itemPrice").value,
+
+      image: processedBlob,
+
+      original: originalFile,
+
+      createdAt: new Date().toISOString()
+
     };
 
     await saveRecord(record);
 
     clearPreview();
+
     $("photoInput").value = "";
     $("itemName").value = "";
     $("itemBrand").value = "";
     $("itemColor").value = "";
     $("itemPrice").value = "";
+
     originalFile = null;
 
-    $("status").textContent = "保存成功！衣物已经加入你的衣橱。";
+    $("status").textContent =
+      "保存成功！衣物已经加入你的衣橱。";
+
     showWardrobe("全部衣物");
+
   } catch(error) {
+
     console.error(error);
+
     $("status").textContent =
       "保存失败，可能是浏览器存储空间不足。";
+
     $("saveBtn").disabled = false;
+
   }
+
 });
 
-$("cancelBtn").addEventListener("click",() => {
+
+// 放弃预览
+$("cancelBtn").addEventListener("click", () => {
+
   clearPreview();
-  $("status").textContent = "已放弃本次预览，可以重新选择照片。";
+
+  $("status").textContent =
+    "已放弃本次预览，可以重新选择照片。";
+
 });
+
+
+// ======================
+// 显示衣橱
+// ======================
 
 async function showWardrobe(category) {
+
   showPage("wardrobePage");
+
   $("wardrobeTitle").textContent = category;
 
   const records = await getRecords();
+
   const filtered = category === "全部衣物"
     ? records
     : records.filter(item => item.category === category);
 
   $("savedGrid").innerHTML = "";
 
-  $("emptyMessage").classList.toggle("hidden",filtered.length > 0);
+  $("emptyMessage").classList.toggle(
+    "hidden",
+    filtered.length > 0
+  );
 
   filtered.forEach(item => {
+
     const card = document.createElement("div");
+
     card.className = "saved-card";
 
     const img = document.createElement("img");
+
     const imageURL = URL.createObjectURL(item.image);
+
     img.src = imageURL;
+
     img.onload = () => URL.revokeObjectURL(imageURL);
 
     const name = document.createElement("strong");
+
     name.textContent = item.name;
 
     const info = document.createElement("small");
-    info.textContent = item.category +
+
+    info.textContent =
+      item.category +
       (item.brand ? " · " + item.brand : "") +
       (item.color ? " · " + item.color : "");
 
     const del = document.createElement("button");
+
     del.className = "delete-btn";
+
     del.textContent = "删除这件衣物";
-    del.addEventListener("click",async () => {
+
+    del.addEventListener("click", async () => {
+
       if (!confirm("确定删除这件衣物吗？")) return;
+
       await deleteRecord(item.id);
+
       showWardrobe(category);
+
     });
 
-    card.append(img,name,info,del);
+    card.append(img, name, info, del);
+
     $("savedGrid").appendChild(card);
+
   });
+
 }
 
+
+// ======================
+// 底部导航
+// ======================
+
 document.querySelectorAll(".bottom div").forEach(el => {
-  el.addEventListener("click",() => {
+
+  el.addEventListener("click", () => {
+
     if (el.dataset.page === "wardrobePage") {
+
       showWardrobe("全部衣物");
+
     } else {
+
       showPage(el.dataset.page);
+
     }
+
   });
+
 });
 
+
+// ======================
+// 初始化
+// ======================
+
 async function init() {
+
   renderCategories();
+
   try {
+
     await openDatabase();
+
   } catch(error) {
+
     console.error(error);
+
     $("status").textContent =
       "浏览器暂不支持本地衣橱数据库，请更换现代浏览器。";
+
   }
+
 }
 
 init();
+
 </script>
+
 </body>
 </html>
