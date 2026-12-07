@@ -1,1 +1,113 @@
 
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>PRIVATE 衣橱</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f7f5f0;
+      color: #25251f;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      padding: 28px 22px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-size: 19px; letter-spacing: 3px; font-weight: 600; }
+    .sub { font-size: 9px; letter-spacing: 3px; color: #99958b; margin-top: 5px; }
+    .avatar {
+      width: 39px; height: 39px; border-radius: 50%;
+      background: #e8e2d7; display: grid; place-items: center;
+      font-size: 17px;
+    }
+    main { padding: 12px 22px 100px; max-width: 600px; margin: auto; }
+    .welcome { margin: 22px 0 28px; }
+    .welcome p { color: #918d83; font-size: 12px; letter-spacing: 2px; }
+    h1 { font-family: Georgia, serif; font-weight: 400; font-size: 35px; margin: 10px 0; }
+    .welcome .desc { font-size: 13px; letter-spacing: 0; line-height: 1.8; }
+    .hero {
+      background: #e8e1d5; border-radius: 5px; padding: 28px 24px;
+      min-height: 185px; display: flex; flex-direction: column;
+      justify-content: center; margin-bottom: 30px;
+    }
+    .hero small { letter-spacing: 3px; color: #827b6e; font-size: 10px; }
+    .hero h2 { font-family: Georgia, serif; font-weight: 400; font-size: 29px; margin: 16px 0 8px; }
+    .hero p { color: #777064; font-size: 12px; }
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin: 28px 0 16px; }
+    .section-title h3 { font-size: 15px; font-weight: 500; letter-spacing: 1px; }
+    .section-title span { font-size: 11px; color: #99958b; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .item {
+      background: #fffefa; border: 1px solid #eeeae2; border-radius: 4px;
+      padding: 18px 14px; min-height: 105px;
+    }
+    .item .emoji { font-size: 23px; }
+    .item strong { display: block; font-size: 13px; margin-top: 12px; font-weight: 500; }
+    .item small { color: #aaa398; font-size: 10px; display: block; margin-top: 5px; }
+    .bottom {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(250,249,245,.96); border-top: 1px solid #ebe7df;
+      display: flex; justify-content: space-around; padding: 13px 5px 20px;
+    }
+    .bottom div { text-align: center; color: #99958b; font-size: 10px; }
+    .bottom b { display: block; font-size: 19px; margin-bottom: 5px; font-weight: 400; }
+    .bottom .active { color: #292820; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="logo">PRIVATE</div>
+      <div class="sub">YOUR PERSONAL WARDROBE</div>
+    </div>
+    <div class="avatar">P</div>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <p>WELCOME TO YOUR PRIVATE SPACE</p>
+      <h1>Your Style,<br>Your Story.</h1>
+      <div class="desc">整理每一件心爱单品，记录属于你的风格。</div>
+    </section>
+
+    <section class="hero">
+      <small>PRIVATE WARDROBE</small>
+      <h2>Your Closet.<br>Your World.</h2>
+      <p>一个专属于你的数字衣橱。</p>
+    </section>
+
+    <div class="section-title">
+      <h3>我的衣橱</h3>
+      <span>MY COLLECTION</span>
+    </div>
+
+    <section class="grid">
+      <div class="item"><div class="emoji">👕</div><strong>上衣</strong><small>TOPS</small></div>
+      <div class="item"><div class="emoji">👖</div><strong>裤装</strong><small>BOTTOMS</small></div>
+      <div class="item"><div class="emoji">👗</div><strong>裙装</strong><small>DRESSES</small></div>
+      <div class="item"><div class="emoji">🧥</div><strong>外套</strong><small>OUTERWEAR</small></div>
+      <div class="item"><div class="emoji">👟</div><strong>鞋履</strong><small>SHOES</small></div>
+      <div class="item"><div class="emoji">👜</div><strong>包包</strong><small>BAGS</small></div>
+      <div class="item"><div class="emoji">💍</div><strong>饰品</strong><small>ACCESSORIES</small></div>
+      <div class="item"><div class="emoji">✦</div><strong>其他</strong><small>OTHERS</small></div>
+    </section>
+
+    <div class="section-title">
+      <h3>风格，从这里开始</h3>
+      <span>YOUR STYLE</span>
+    </div>
+    <p style="font-size:12px;color:#99958b;line-height:1.8">
+      让每一件衣物都有自己的位置，让每一次搭配都成为灵感。
+    </p>
+  </main>
+
+  <nav class="bottom">
+    <div class="active"><b>⌂</b>首页</div>
+    <div><b>
