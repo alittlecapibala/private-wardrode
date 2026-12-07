@@ -71,7 +71,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </header>
 
 <main>
-  <section id="authPanel" class="panel">
+  <section id="authPanel" class="panel hidden">
     <h3>PRIVATE 账号中心</h3>
     <p class="desc">登录你的专属账号，管理私人衣橱。</p>
     <label>电子邮箱</label>
@@ -157,6 +157,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div class="section-title">
       <h3 id="wardrobeTitle">我的衣橱</h3><span>COLLECTION</span>
     </div>
+    <input id="wardrobeSearch" type="search" placeholder="搜索衣物名称、品牌或颜色" style="margin-bottom:14px;">
     <div id="savedGrid" class="saved-grid"></div>
     <div id="emptyMessage" class="empty">这里还没有衣物，点击添加开始建立你的衣橱。</div>
   </section>
@@ -170,177 +171,35 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div data-page="homePage"><b>○</b>我的</div>
 </nav>
 
-<script type="module">
-import { createClient } from
-  "https://esm.sh/@supabase/supabase-js@2";
-
-const SUPABASE_URL = "https://avxrsutcogenlaqotngp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_IpI2NDOw6xvTbgsIVeL25w_SWHt9YGx";
-const BUCKET = "private-wardrobe";
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
+<script>
 const categories = [
-  ["👕","上衣","TOPS"],
-  ["👖","裤装","BOTTOMS"],
-  ["👗","裙装","DRESSES"],
-  ["🧥","外套","OUTERWEAR"],
-  ["👟","鞋履","SHOES"],
-  ["👜","包包","BAGS"],
-  ["💍","饰品","ACCESSORIES"],
-  ["✦","其他","OTHERS"]
+  ["👕","上衣","TOPS"], ["👖","裤装","BOTTOMS"], ["👗","裙装","DRESSES"],
+  ["🧥","外套","OUTERWEAR"], ["👟","鞋履","SHOES"], ["👜","包包","BAGS"],
+  ["💍","饰品","ACCESSORIES"], ["✦","其他","OTHERS"]
 ];
-
 const $ = id => document.getElementById(id);
 
+let db = null;
 let originalFile = null;
 let processedBlob = null;
 let originalURL = null;
 let processedURL = null;
-let db = null;
-let currentUser = null;
-
-
-// ---------- 账号 ----------
-
-async function signUp() {
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
-
-  if (!email || password.length < 6) {
-    $("authStatus").textContent = "请输入有效邮箱和至少6位密码。";
-    return;
-  }
-
-  $("authStatus").textContent = "正在注册……";
-
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password
-  });
-
-  if (error) {
-    $("authStatus").textContent = "注册失败：" + error.message;
-    return;
-  }
-
-  if (data.session && data.user) {
-    currentUser = data.user;
-    $("signOutBtn").classList.remove("hidden");
-    $("authStatus").textContent = "注册成功！正在准备你的私人衣橱……";
-    try {
-      await migrateLocalItems();
-      $("authStatus").textContent = "注册成功并已登录！你的云端衣橱已就绪。";
-    } catch (syncError) {
-      console.error("注册后同步失败：", syncError);
-      $("authStatus").textContent = "注册并登录成功，但衣物同步暂时失败：" + (syncError.message || "请稍后重试");
-    }
-  } else {
-    $("authStatus").textContent = "注册请求已提交，但尚未获得登录状态。请稍后尝试登录；如果仍需验证邮箱，请检查 Supabase 的邮箱确认设置。";
-  }
-}
-
-async function signIn() {
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
-
-  if (!email || !password) {
-    $("authStatus").textContent = "请输入邮箱和密码。";
-    return;
-  }
-
-  $("authStatus").textContent = "正在登录……";
-
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email, password
-  });
-
-  if (error) {
-    $("authStatus").textContent = "登录失败：" + error.message;
-    return;
-  }
-
-  currentUser = data.user;
-  $("authStatus").textContent = "登录成功！正在同步你的私人衣橱……";
-  await migrateLocalItems();
-  $("authStatus").textContent = "登录成功！你的云端衣橱已就绪。";
-}
-
-async function signOut() {
-  const { error } = await supabase.auth.signOut();
-
-  if (error) {
-    $("authStatus").textContent = "退出失败：" + error.message;
-    return;
-  }
-
-  currentUser = null;
-  $("authStatus").textContent = "已退出登录。";
-  $("savedGrid").innerHTML = "";
-  $("emptyMessage").classList.remove("hidden");
-  $("emptyMessage").textContent = "请登录账号查看你的私人衣橱。";
-}
-
-$("signUpBtn").addEventListener("click", signUp);
-$("signInBtn").addEventListener("click", signIn);
-$("signOutBtn").addEventListener("click", signOut);
-
-supabase.auth.onAuthStateChange((_event, session) => {
-  currentUser = session?.user || null;
-  $("signOutBtn").classList.toggle("hidden", !session);
-
-});
-
-
-// ---------- 页面 ----------
-
-function showPage(pageId) {
-  ["homePage","addPage","wardrobePage"].forEach(id => {
-    $(id).classList.toggle("hidden", id !== pageId);
-  });
-
-  document.querySelectorAll(".bottom div").forEach(el => {
-    el.classList.toggle("active", el.dataset.page === pageId);
-  });
-}
-
-function renderCategories() {
-  $("categoryGrid").innerHTML = categories.map(c => `
-    <div class="category" data-category="${c[1]}">
-      <div class="emoji">${c[0]}</div>
-      <strong>${c[1]}</strong>
-      <small>${c[2]}</small>
-    </div>
-  `).join("");
-
-  document.querySelectorAll(".category").forEach(el => {
-    el.addEventListener("click", () => showWardrobe(el.dataset.category));
-  });
-}
-
-
-// ---------- 本地数据库：用于保留和迁移旧衣物 ----------
+let editingId = null;
+let activeCategory = "全部衣物";
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("PrivateWardrobeDB", 1);
-
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains("items")) {
         database.createObjectStore("items", { keyPath: "id" });
       }
     };
-
-    request.onsuccess = () => {
-      db = request.result;
-      resolve(db);
-    };
-
+    request.onsuccess = () => { db = request.result; resolve(db); };
     request.onerror = () => reject(request.error);
   });
 }
-
 function saveRecord(record) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction("items", "readwrite");
@@ -349,16 +208,14 @@ function saveRecord(record) {
     tx.onerror = () => reject(tx.error);
   });
 }
-
 function getRecords() {
   return new Promise((resolve, reject) => {
     const tx = db.transaction("items", "readonly");
-    const request = tx.objectStore("items").getAll();
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    const req = tx.objectStore("items").getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
   });
 }
-
 function deleteRecord(id) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction("items", "readwrite");
@@ -367,399 +224,209 @@ function deleteRecord(id) {
     tx.onerror = () => reject(tx.error);
   });
 }
-
-
-// ---------- 云端衣物 ----------
-
-async function uploadCloudItem(record) {
-  if (!currentUser) throw new Error("请先登录账号。");
-
-  const imagePath = currentUser.id + "/" + record.id + ".jpg";
-
-  const { error: uploadError } = await supabase.storage
-    .from(BUCKET)
-    .upload(imagePath, record.image, {
-      contentType: "image/jpeg",
-      upsert: true
-    });
-
-  if (uploadError) throw uploadError;
-
-  const { error: insertError } = await supabase
-    .from("wardrobe_items")
-    .upsert({
-      id: record.id,
-      user_id: currentUser.id,
-      name: record.name,
-      category: record.category,
-      brand: record.brand || null,
-      color: record.color || null,
-      price: record.price || null,
-      image_path: imagePath,
-      created_at: record.createdAt || new Date().toISOString()
-    }, { onConflict: "id" });
-
-  if (insertError) throw insertError;
+function showPage(pageId) {
+  ["homePage","addPage","wardrobePage"].forEach(id =>
+    $(id).classList.toggle("hidden", id !== pageId)
+  );
+  document.querySelectorAll(".bottom div").forEach(el =>
+    el.classList.toggle("active", el.dataset.page === pageId)
+  );
 }
-
-async function migrateLocalItems() {
-  if (!currentUser || !db) return;
-
-  const localItems = await getRecords();
-  if (!localItems.length) return;
-
-  let migrated = 0;
-
-  for (const item of localItems) {
-    try {
-      const { data: existing, error } = await supabase
-        .from("wardrobe_items")
-        .select("id")
-        .eq("id", item.id)
-        .maybeSingle();
-
-      if (error) throw error;
-      if (existing) continue;
-
-      await uploadCloudItem(item);
-      migrated++;
-    } catch (error) {
-      console.error("迁移衣物失败：", item.name, error);
-    }
-  }
-
-  if (migrated > 0) {
-    $("authStatus").textContent =
-      "已将 " + migrated + " 件原有衣物迁移到云端。";
-  }
+function renderCategories() {
+  $("categoryGrid").innerHTML = categories.map(c => `
+    <div class="category" data-category="${c[1]}">
+      <div class="emoji">${c[0]}</div><strong>${c[1]}</strong><small>${c[2]}</small>
+    </div>`).join("");
+  document.querySelectorAll(".category").forEach(el =>
+    el.addEventListener("click", () => showWardrobe(el.dataset.category))
+  );
 }
-
-async function getCloudItems(category) {
-  if (!currentUser) throw new Error("请先登录账号。");
-
-  let query = supabase
-    .from("wardrobe_items")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (category !== "全部衣物") {
-    query = query.eq("category", category);
-  }
-
-  const { data, error } = await query;
-  if (error) throw error;
-
-  const items = [];
-
-  for (const item of data || []) {
-    let imageUrl = "";
-
-    if (item.image_path) {
-      const { data: signed, error: signedError } = await supabase.storage
-        .from(BUCKET)
-        .createSignedUrl(item.image_path, 3600);
-
-      if (!signedError) imageUrl = signed.signedUrl;
-    }
-
-    items.push({ ...item, imageUrl });
-  }
-
-  return items;
-}
-
-async function deleteCloudItem(item) {
-  const { error } = await supabase
-    .from("wardrobe_items")
-    .delete()
-    .eq("id", item.id);
-
-  if (error) throw error;
-
-  if (item.image_path) {
-    const { error: storageError } = await supabase.storage
-      .from(BUCKET)
-      .remove([item.image_path]);
-
-    if (storageError) console.error("图片删除失败：", storageError);
-  }
-}
-
-
-// ---------- 图片处理 ----------
-
 function clearPreview() {
   processedBlob = null;
   $("previewArea").classList.add("hidden");
-
   if (originalURL) URL.revokeObjectURL(originalURL);
   if (processedURL) URL.revokeObjectURL(processedURL);
-
-  originalURL = null;
-  processedURL = null;
+  originalURL = processedURL = null;
 }
-
 function compositeOnCream(file) {
   return new Promise(async (resolve, reject) => {
     try {
       const image = await createImageBitmap(file);
       const canvas = document.createElement("canvas");
-      canvas.width = image.width;
-      canvas.height = image.height;
-
+      canvas.width = image.width; canvas.height = image.height;
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#F0EADD";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
       ctx.save();
       ctx.shadowColor = "rgba(75,62,45,0.16)";
       ctx.shadowBlur = Math.max(8, canvas.width * 0.018);
       ctx.shadowOffsetY = Math.max(3, canvas.height * 0.012);
       ctx.drawImage(image, 0, 0);
       ctx.restore();
-
-      canvas.toBlob(blob => {
-        if (blob) resolve(blob);
-        else reject(new Error("图片生成失败"));
-      }, "image/jpeg", 0.92);
-
-    } catch (error) {
-      reject(error);
-    }
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("图片生成失败")), "image/jpeg", 0.92);
+    } catch (e) { reject(e); }
   });
 }
-
-$("photoInput").addEventListener("change", event => {
+function resetForm() {
   clearPreview();
-  originalFile = event.target.files[0] || null;
-
+  originalFile = null;
+  $("photoInput").value = "";
+  $("itemName").value = "";
+  $("itemBrand").value = "";
+  $("itemColor").value = "";
+  $("itemPrice").value = "";
+  $("itemCategory").value = "上衣";
+  editingId = null;
+  $("processBtn").textContent = "美化照片";
+  $("saveBtn").textContent = "确认保存";
+  $("status").textContent = "选择照片后，点击美化照片。";
+}
+$("photoInput").addEventListener("change", e => {
+  clearPreview();
+  originalFile = e.target.files[0] || null;
   if (!originalFile) return;
-
   if (!originalFile.type.startsWith("image/")) {
-    $("status").textContent = "请选择图片文件。";
-    originalFile = null;
-    return;
+    $("status").textContent = "请选择图片文件。"; originalFile = null; return;
   }
-
   if (originalFile.size > 15 * 1024 * 1024) {
-    $("status").textContent = "照片太大了，请选择小于15MB的图片。";
-    originalFile = null;
-    return;
+    $("status").textContent = "照片太大了，请选择小于15MB的图片。"; originalFile = null; return;
   }
-
   $("status").textContent = "照片已选择，可以开始美化。";
 });
-
 $("processBtn").addEventListener("click", async () => {
   if (!originalFile) {
-    $("status").textContent = "请先选择一张衣物照片。";
+    $("status").textContent = editingId ? "如需更换照片，请先选择新照片。" : "请先选择一张衣物照片。";
     return;
   }
-
   $("processBtn").disabled = true;
   $("saveBtn").disabled = true;
-  processedBlob = null;
-  $("status").textContent = "正在美化照片，请稍候……";
-
+  $("status").textContent = "正在美化照片……";
   try {
     processedBlob = await compositeOnCream(originalFile);
-
     originalURL = URL.createObjectURL(originalFile);
     processedURL = URL.createObjectURL(processedBlob);
-
     $("originalPreview").src = originalURL;
     $("resultPreview").src = processedURL;
     $("previewArea").classList.remove("hidden");
-    $("status").textContent = "照片美化完成！满意后点击确认保存。";
-
-  } catch (error) {
-    console.error(error);
-    $("status").textContent = "照片美化失败，请重新选择照片后重试。";
+    $("status").textContent = "照片美化完成，确认后保存。";
+  } catch (e) {
+    console.error(e); $("status").textContent = "照片美化失败，请重新选择照片。";
   } finally {
     $("processBtn").disabled = false;
-    $("saveBtn").disabled = !processedBlob;
-  }
-});
-
-
-// ---------- 保存衣物到云端 ----------
-
-$("saveBtn").addEventListener("click", async () => {
-  if (!processedBlob) return;
-
-  if (!currentUser) {
-    $("status").textContent = "请先登录账号，再保存衣物。";
-    return;
-  }
-
-  const name = $("itemName").value.trim();
-
-  if (!name) {
-    $("status").textContent = "请先填写衣物名称。";
-    $("itemName").focus();
-    return;
-  }
-
-  $("saveBtn").disabled = true;
-  $("status").textContent = "正在上传衣物和照片到云端……";
-
-  const record = {
-    id: Date.now().toString() + Math.random().toString(16).slice(2),
-    name,
-    category: $("itemCategory").value,
-    brand: $("itemBrand").value.trim(),
-    color: $("itemColor").value.trim(),
-    price: $("itemPrice").value,
-    image: processedBlob,
-    original: originalFile,
-    createdAt: new Date().toISOString()
-  };
-
-  try {
-    await uploadCloudItem(record);
-
-    // 同时保留本地副本，作为额外备份
-    await saveRecord(record);
-
-    clearPreview();
-    $("photoInput").value = "";
-    $("itemName").value = "";
-    $("itemBrand").value = "";
-    $("itemColor").value = "";
-    $("itemPrice").value = "";
-    originalFile = null;
-
-    $("status").textContent = "保存成功！衣物已安全上传到你的云端衣橱。";
-    await showWardrobe("全部衣物");
-
-  } catch (error) {
-    console.error(error);
-    $("status").textContent = "云端保存失败：" + (error.message || "请检查网络和登录状态。");
     $("saveBtn").disabled = false;
   }
 });
-
-$("cancelBtn").addEventListener("click", () => {
-  clearPreview();
-  $("status").textContent = "已放弃本次预览，可以重新选择照片。";
-});
-
-
-// ---------- 显示云端衣橱 ----------
-
-async function showWardrobe(category) {
-  showPage("wardrobePage");
-  $("wardrobeTitle").textContent = category;
-  $("savedGrid").innerHTML = "";
-  $("emptyMessage").classList.remove("hidden");
-
-  if (!currentUser) {
-    $("emptyMessage").textContent = "请先登录账号，查看你的私人衣橱。";
-    return;
+$("saveBtn").addEventListener("click", async () => {
+  const name = $("itemName").value.trim();
+  if (!name) { $("status").textContent = "请填写衣物名称。"; $("itemName").focus(); return; }
+  if (!editingId && !processedBlob) {
+    $("status").textContent = "请先选择照片并点击美化照片。"; return;
   }
-
-  $("emptyMessage").textContent = "正在加载云端衣物……";
-
+  $("saveBtn").disabled = true;
+  $("status").textContent = "正在保存到本机……";
   try {
-    const items = await getCloudItems(category);
-
-    $("savedGrid").innerHTML = "";
-    $("emptyMessage").classList.toggle("hidden", items.length > 0);
-
-    if (!items.length) {
-      $("emptyMessage").textContent = "这里还没有衣物，点击添加开始建立你的衣橱。";
-      return;
-    }
-
-    for (const item of items) {
-      const card = document.createElement("div");
-      card.className = "saved-card";
-
-      const img = document.createElement("img");
-      img.src = item.imageUrl;
-      img.alt = item.name;
-
-      const name = document.createElement("strong");
-      name.textContent = item.name;
-
-      const info = document.createElement("small");
-      info.textContent =
-        item.category +
-        (item.brand ? " · " + item.brand : "") +
-        (item.color ? " · " + item.color : "");
-
-      const del = document.createElement("button");
-      del.className = "delete-btn";
-      del.textContent = "删除这件衣物";
-
-      del.addEventListener("click", async () => {
-        if (!confirm("确定删除这件衣物吗？")) return;
-
-        del.disabled = true;
-
-        try {
-          await deleteCloudItem(item);
-          await deleteRecord(item.id);
-          await showWardrobe(category);
-        } catch (error) {
-          console.error(error);
-          alert("删除失败：" + (error.message || "请稍后重试"));
-          del.disabled = false;
-        }
-      });
-
-      card.append(img, name, info, del);
-      $("savedGrid").appendChild(card);
-    }
-
-  } catch (error) {
-    console.error(error);
-    $("emptyMessage").textContent =
-      "云端加载失败：" + (error.message || "请检查网络后重试。");
+    const existing = editingId ? (await getRecords()).find(x => x.id === editingId) : null;
+    const record = {
+      id: editingId || (Date.now().toString() + Math.random().toString(16).slice(2)),
+      name,
+      category: $("itemCategory").value,
+      brand: $("itemBrand").value.trim(),
+      color: $("itemColor").value.trim(),
+      price: $("itemPrice").value,
+      image: processedBlob || existing.image,
+      original: originalFile || existing?.original || null,
+      createdAt: existing?.createdAt || new Date().toISOString()
+    };
+    await saveRecord(record);
+    resetForm();
+    $("status").textContent = "已保存在这台设备的私人衣橱中。";
+    await showWardrobe(activeCategory);
+  } catch (e) {
+    console.error(e);
+    $("status").textContent = "保存失败：" + (e.message || "请重试。");
+    $("saveBtn").disabled = false;
+  }
+});
+$("cancelBtn").addEventListener("click", () => {
+  resetForm();
+});
+async function editItem(id) {
+  const item = (await getRecords()).find(x => x.id === id);
+  if (!item) return;
+  editingId = id;
+  $("itemName").value = item.name || "";
+  $("itemCategory").value = item.category || "其他";
+  $("itemBrand").value = item.brand || "";
+  $("itemColor").value = item.color || "";
+  $("itemPrice").value = item.price || "";
+  originalFile = null;
+  processedBlob = null;
+  $("processBtn").textContent = "选择新照片后美化";
+  $("saveBtn").textContent = "保存修改";
+  $("status").textContent = "正在编辑单品；不更换照片也可以直接保存文字修改。";
+  if (item.image) {
+    const url = URL.createObjectURL(item.image);
+    $("resultPreview").src = url;
+    $("previewArea").classList.remove("hidden");
+    if (processedURL) URL.revokeObjectURL(processedURL);
+    processedURL = url;
+    $("originalPreview").src = item.original ? URL.createObjectURL(item.original) : url;
+  }
+  showPage("addPage");
+}
+async function showWardrobe(category) {
+  activeCategory = category;
+  showPage("wardrobePage");
+  $("wardrobeTitle").textContent = category === "全部衣物" ? "我的衣橱" : category;
+  $("savedGrid").innerHTML = "";
+  const all = await getRecords();
+  const term = ($("wardrobeSearch").value || "").trim().toLowerCase();
+  const items = all.filter(item =>
+    (category === "全部衣物" || item.category === category) &&
+    (!term || [item.name,item.brand,item.color,item.category].some(v => String(v || "").toLowerCase().includes(term)))
+  ).sort((a,b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  $("emptyMessage").classList.toggle("hidden", items.length > 0);
+  $("emptyMessage").textContent = items.length ? "" : "这里还没有衣物，点击添加开始建立你的衣橱。";
+  for (const item of items) {
+    const card = document.createElement("div"); card.className = "saved-card";
+    const img = document.createElement("img");
+    if (item.image) img.src = URL.createObjectURL(item.image);
+    img.alt = item.name || "衣物照片";
+    const name = document.createElement("strong"); name.textContent = item.name || "未命名单品";
+    const info = document.createElement("small");
+    info.textContent = [item.category,item.brand,item.color,item.price ? "¥"+item.price : ""].filter(Boolean).join(" · ");
+    const edit = document.createElement("button"); edit.className = "delete-btn secondary";
+    edit.textContent = "编辑单品"; edit.addEventListener("click", () => editItem(item.id));
+    const del = document.createElement("button"); del.className = "delete-btn";
+    del.textContent = "删除这件衣物";
+    del.addEventListener("click", async () => {
+      if (!confirm("确定从本机衣橱删除这件衣物吗？")) return;
+      del.disabled = true;
+      try { await deleteRecord(item.id); await showWardrobe(category); }
+      catch(e) { alert("删除失败："+(e.message || "请重试")); del.disabled = false; }
+    });
+    card.append(img,name,info,edit,del); $("savedGrid").appendChild(card);
   }
 }
-
-
-// ---------- 底部导航 ----------
-
-document.querySelectorAll(".bottom div").forEach(el => {
-  el.addEventListener("click", () => {
-    if (el.dataset.page === "wardrobePage") {
-      showWardrobe("全部衣物");
-    } else {
-      showPage(el.dataset.page);
-    }
-  });
-});
-
-
-// ---------- 启动 ----------
-
+$("wardrobeSearch").addEventListener("input", () => showWardrobe(activeCategory));
+document.querySelectorAll(".bottom div").forEach(el => el.addEventListener("click", () => {
+  if (el.dataset.page === "wardrobePage") showWardrobe("全部衣物");
+  else if (el.dataset.page === "addPage") { resetForm(); showPage("addPage"); }
+  else showPage(el.dataset.page);
+}));
 async function init() {
   renderCategories();
-
   try {
     await openDatabase();
-
-    const { data, error } = await supabase.auth.getSession();
-    if (error) throw error;
-
-    currentUser = data.session?.user || null;
-    $("signOutBtn").classList.toggle("hidden", !currentUser);
-
-    if (currentUser) {
-      await migrateLocalItems();
-    }
-
-  } catch (error) {
-    console.error(error);
-    $("authStatus").textContent =
-      "初始化失败：" + (error.message || "请刷新页面重试。");
+    const items = await getRecords();
+    $("authPanel").classList.add("hidden");
+    $("emptyMessage").textContent = items.length ? "" : "这里还没有衣物，点击添加开始建立你的衣橱。";
+  } catch(e) {
+    console.error(e);
+    $("emptyMessage").textContent = "本地衣橱初始化失败：" + (e.message || "请刷新页面重试。");
   }
 }
-
 init();
-
 </script>
 </body>
 </html>
