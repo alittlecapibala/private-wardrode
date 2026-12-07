@@ -82,20 +82,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <button id="signUpBtn" type="button">注册账号</button>
       <button id="signInBtn" type="button" class="secondary">登录</button>
     </div>
-    <button id="forgotPasswordBtn" type="button" class="secondary" style="width:100%;margin-top:12px">忘记密码？发送重设邮件</button>
     <div id="authStatus" class="status"></div>
     <button id="signOutBtn" type="button" class="secondary hidden">退出登录</button>
-  </section>
-
-  <section id="recoveryPanel" class="panel hidden">
-    <h3>设置新密码</h3>
-    <p class="desc">请设置一个新的登录密码，至少 6 位。</p>
-    <label>新密码</label>
-    <input id="newPassword" type="password" autocomplete="new-password" placeholder="请输入新密码">
-    <label>再次输入新密码</label>
-    <input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="请再次输入新密码">
-    <button id="saveNewPasswordBtn" type="button" style="width:100%;margin-top:16px">保存新密码</button>
-    <div id="recoveryStatus" class="status"></div>
   </section>
 
   <section id="homePage">
@@ -248,69 +236,7 @@ async function signUp() {
       $("authStatus").textContent = "注册并登录成功，但衣物同步暂时失败：" + (syncError.message || "请稍后重试");
     }
   } else {
-    $("authStatus").textContent = "注册请求已提交，但没有获得登录状态。请确认 Supabase 的电子邮件确认设置已保存关闭，然后再试。";
-  }
-}
-
-async function sendPasswordReset() {
-  const email = $("authEmail").value.trim();
-
-  if (!email) {
-    $("authStatus").textContent = "请先在邮箱栏填写注册时使用的邮箱。";
-    $("authEmail").focus();
-    return;
-  }
-
-  $("forgotPasswordBtn").disabled = true;
-  $("authStatus").textContent = "正在发送密码重设邮件……";
-
-  try {
-    const redirectTo = window.location.origin + window.location.pathname;
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo
-    });
-
-    if (error) throw error;
-
-    $("authStatus").textContent = "如果该邮箱已注册，系统会发送密码重设邮件。请查看收件箱和垃圾邮件文件夹；收到后点击邮件中的链接，返回本页面设置新密码。";
-  } catch (error) {
-    console.error("发送密码重设邮件失败：", error);
-    $("authStatus").textContent = "发送失败：" + (error.message || "请稍后重试。");
-  } finally {
-    $("forgotPasswordBtn").disabled = false;
-  }
-}
-
-async function saveNewPassword() {
-  const password = $("newPassword").value;
-  const confirmPassword = $("confirmNewPassword").value;
-
-  if (password.length < 6) {
-    $("recoveryStatus").textContent = "新密码至少需要 6 位。";
-    return;
-  }
-  if (password !== confirmPassword) {
-    $("recoveryStatus").textContent = "两次输入的密码不一致，请重新输入。";
-    return;
-  }
-
-  $("saveNewPasswordBtn").disabled = true;
-  $("recoveryStatus").textContent = "正在保存新密码……";
-
-  try {
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) throw error;
-
-    $("recoveryPanel").classList.add("hidden");
-    $("newPassword").value = "";
-    $("confirmNewPassword").value = "";
-    $("signOutBtn").classList.remove("hidden");
-    $("authStatus").textContent = "密码修改成功！你现在可以使用新密码登录 PRIVATE 衣橱了。";
-  } catch (error) {
-    console.error("保存新密码失败：", error);
-    $("recoveryStatus").textContent = "修改失败：" + (error.message || "请重新打开邮件链接后重试。");
-  } finally {
-    $("saveNewPasswordBtn").disabled = false;
+    $("authStatus").textContent = "注册请求已提交，但尚未获得登录状态。请稍后尝试登录；如果仍需验证邮箱，请检查 Supabase 的邮箱确认设置。";
   }
 }
 
@@ -357,19 +283,12 @@ async function signOut() {
 
 $("signUpBtn").addEventListener("click", signUp);
 $("signInBtn").addEventListener("click", signIn);
-$("forgotPasswordBtn").addEventListener("click", sendPasswordReset);
-$("saveNewPasswordBtn").addEventListener("click", saveNewPassword);
 $("signOutBtn").addEventListener("click", signOut);
 
-supabase.auth.onAuthStateChange((event, session) => {
+supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
   $("signOutBtn").classList.toggle("hidden", !session);
 
-  if (event === "PASSWORD_RECOVERY") {
-    $("recoveryPanel").classList.remove("hidden");
-    $("recoveryStatus").textContent = "验证成功！请在下方设置新密码。";
-    setTimeout(() => $("recoveryPanel").scrollIntoView({ behavior: "smooth", block: "center" }), 100);
-  }
 });
 
 
