@@ -324,20 +324,20 @@ $("processBtn").addEventListener("click",async () => {
     return;
   }
 
+ 
+$("processBtn").addEventListener("click",async () => {
+  if (!originalFile) {
+    $("status").textContent = "请先选择一张衣物照片。";
+    return;
+  }
+
   $("processBtn").disabled = true;
   $("saveBtn").disabled = true;
-  $("status").textContent =
-    "正在准备 AI 模型。首次使用需要下载模型，可能需要等待一段时间，请不要关闭页面。";
+  processedBlob = null;
+  $("status").textContent = "正在美化照片，请稍候……";
 
   try {
-    // 在浏览器本地执行 AI 背景移除
-    const transparentBlob = await removeBackground(originalFile,{
-      model:"isnet_quint8",
-      device:"cpu",
-      output:{format:"image/png"}
-    });
-
-    processedBlob = await compositeOnCream(transparentBlob);
+    processedBlob = await compositeOnCream(originalFile);
 
     if (originalURL) URL.revokeObjectURL(originalURL);
     if (processedURL) URL.revokeObjectURL(processedURL);
@@ -349,12 +349,12 @@ $("processBtn").addEventListener("click",async () => {
     $("resultPreview").src = processedURL;
     $("previewArea").classList.remove("hidden");
     $("status").textContent =
-      "处理完成！请检查右侧效果。满意后点击「确认保存」。";
+      "照片美化完成！满意后点击「确认保存」。";
+
   } catch(error) {
     console.error(error);
     $("status").textContent =
-      "AI 抠图暂时失败。\n请检查网络连接后重试。\n错误：" +
-      (error.message || "未知错误");
+      "照片美化失败，请重新选择照片后重试。";
   } finally {
     $("processBtn").disabled = false;
     $("saveBtn").disabled = !processedBlob;
