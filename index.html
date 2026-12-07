@@ -214,17 +214,30 @@ async function signUp() {
 
   $("authStatus").textContent = "正在注册……";
 
-await supabase.auth.signUp({
-  email,
-  password,
-  options: {
-    emailRedirectTo: "https://alittlecapibala.github.io/private-wardrode/"
-  }
-});
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password
+  });
 
-  $("authStatus").textContent = error
-    ? "注册失败：" + error.message
-    : "注册请求已提交，请检查邮箱完成验证。";
+  if (error) {
+    $("authStatus").textContent = "注册失败：" + error.message;
+    return;
+  }
+
+  if (data.session && data.user) {
+    currentUser = data.user;
+    $("signOutBtn").classList.remove("hidden");
+    $("authStatus").textContent = "注册成功！正在准备你的私人衣橱……";
+    try {
+      await migrateLocalItems();
+      $("authStatus").textContent = "注册成功并已登录！你的云端衣橱已就绪。";
+    } catch (syncError) {
+      console.error("注册后同步失败：", syncError);
+      $("authStatus").textContent = "注册并登录成功，但衣物同步暂时失败：" + (syncError.message || "请稍后重试");
+    }
+  } else {
+    $("authStatus").textContent = "注册请求已提交，但没有获得登录状态。请确认 Supabase 的电子邮件确认设置已保存关闭，然后再试。";
+  }
 }
 
 async function signIn() {
