@@ -14,6 +14,25 @@ header{padding:25px 22px;display:flex;justify-content:space-between;align-items:
 .sub{font-size:9px;letter-spacing:3px;color:#9b9589;margin-top:6px}
 .avatar{width:40px;height:40px;border-radius:50%;background:#e5ddcf;display:grid;place-items:center}
 main{max-width:650px;margin:auto;padding:10px 20px 100px}
+
+<section id="authPanel" class="panel">
+  <h3>PRIVATE 账号中心</h3>
+  <p class="desc">登录你的专属账号，管理私人衣橱。</p>
+
+  <label>电子邮箱</label>
+  <input id="authEmail" type="email" placeholder="请输入邮箱">
+
+  <label>登录密码</label>
+  <input id="authPassword" type="password" placeholder="请输入密码">
+
+  <div class="actions">
+    <button id="signUpBtn" type="button">注册账号</button>
+    <button id="signInBtn" type="button" class="secondary">登录</button>
+  </div>
+
+  <div id="authStatus" class="status"></div>
+  <button id="signOutBtn" type="button" class="secondary hidden">退出登录</button>
+</section>
 .welcome{margin:25px 0}
 .welcome small{letter-spacing:3px;color:#9b9589}
 h1{font:normal 38px Georgia,serif;line-height:1.2}
@@ -167,9 +186,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </nav>
 
 <script type="module">
-import { removeBackground } from
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";import { removeBackground } from
   "https://esm.sh/@imgly/background-removal@1.7.0";
+const SUPABASE_URL = "https://avxrsutcogenlaqotngp.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_IpI2NDOw6xvTbgsIVeL25w_SWHt9YGx";
 
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const categories = [
   ["👕","上衣","TOPS"],
   ["👖","裤装","BOTTOMS"],
@@ -188,6 +210,59 @@ let processedBlob = null;
 let originalURL = null;
 let processedURL = null;
 let db = null;
+
+  
+async function signUp() {
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+
+  if (!email || password.length < 6) {
+    $("authStatus").textContent = "请输入有效邮箱和至少6位密码。";
+    return;
+  }
+
+  $("authStatus").textContent = "正在注册……";
+
+  const { error } = await supabase.auth.signUp({
+    email,
+    password
+  });
+
+  $("authStatus").textContent = error
+    ? "注册失败：" + error.message
+    : "注册请求已提交，请检查邮箱完成验证。";
+}
+
+async function signIn() {
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+
+  $("authStatus").textContent = "正在登录……";
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  $("authStatus").textContent = error
+    ? "登录失败：" + error.message
+    : "登录成功！欢迎回来。";
+}
+
+async function signOut() {
+  const { error } = await supabase.auth.signOut();
+  $("authStatus").textContent = error
+    ? "退出失败：" + error.message
+    : "已退出登录。";
+}
+
+$("signUpBtn").addEventListener("click", signUp);
+$("signInBtn").addEventListener("click", signIn);
+$("signOutBtn").addEventListener("click", signOut);
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  $("signOutBtn").classList.toggle("hidden", !session);
+});
 
 function showPage(pageId) {
   ["homePage","addPage","wardrobePage"].forEach(id =>
