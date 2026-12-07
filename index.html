@@ -2,112 +2,482 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f5f0">
-  <title>PRIVATE 衣橱</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #f7f5f0;
-      color: #25251f;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    header {
-      padding: 28px 22px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .logo { font-size: 19px; letter-spacing: 3px; font-weight: 600; }
-    .sub { font-size: 9px; letter-spacing: 3px; color: #99958b; margin-top: 5px; }
-    .avatar {
-      width: 39px; height: 39px; border-radius: 50%;
-      background: #e8e2d7; display: grid; place-items: center;
-      font-size: 17px;
-    }
-    main { padding: 12px 22px 100px; max-width: 600px; margin: auto; }
-    .welcome { margin: 22px 0 28px; }
-    .welcome p { color: #918d83; font-size: 12px; letter-spacing: 2px; }
-    h1 { font-family: Georgia, serif; font-weight: 400; font-size: 35px; margin: 10px 0; }
-    .welcome .desc { font-size: 13px; letter-spacing: 0; line-height: 1.8; }
-    .hero {
-      background: #e8e1d5; border-radius: 5px; padding: 28px 24px;
-      min-height: 185px; display: flex; flex-direction: column;
-      justify-content: center; margin-bottom: 30px;
-    }
-    .hero small { letter-spacing: 3px; color: #827b6e; font-size: 10px; }
-    .hero h2 { font-family: Georgia, serif; font-weight: 400; font-size: 29px; margin: 16px 0 8px; }
-    .hero p { color: #777064; font-size: 12px; }
-    .section-title { display: flex; justify-content: space-between; align-items: center; margin: 28px 0 16px; }
-    .section-title h3 { font-size: 15px; font-weight: 500; letter-spacing: 1px; }
-    .section-title span { font-size: 11px; color: #99958b; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .item {
-      background: #fffefa; border: 1px solid #eeeae2; border-radius: 4px;
-      padding: 18px 14px; min-height: 105px;
-    }
-    .item .emoji { font-size: 23px; }
-    .item strong { display: block; font-size: 13px; margin-top: 12px; font-weight: 500; }
-    .item small { color: #aaa398; font-size: 10px; display: block; margin-top: 5px; }
-    .bottom {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(250,249,245,.96); border-top: 1px solid #ebe7df;
-      display: flex; justify-content: space-around; padding: 13px 5px 20px;
-    }
-    .bottom div { text-align: center; color: #99958b; font-size: 10px; }
-    .bottom b { display: block; font-size: 19px; margin-bottom: 5px; font-weight: 400; }
-    .bottom .active { color: #292820; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f1e9">
+<title>PRIVATE 衣橱</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f1e9;color:#292820;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:25px 22px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Georgia,serif;font-size:23px;letter-spacing:4px}
+.sub{font-size:9px;letter-spacing:3px;color:#9b9589;margin-top:6px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#e5ddcf;display:grid;place-items:center}
+main{max-width:650px;margin:auto;padding:10px 20px 100px}
+.welcome{margin:25px 0}
+.welcome small{letter-spacing:3px;color:#9b9589}
+h1{font:normal 38px Georgia,serif;line-height:1.2}
+.desc{font-size:13px;color:#898477;line-height:1.8}
+.hero{background:#e8dfd1;padding:30px 25px;margin:25px 0;border-radius:4px}
+.hero small{letter-spacing:3px;color:#887e6e}
+.hero h2{font:normal 29px Georgia,serif;line-height:1.3}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:30px 0 15px}
+.section-title h3{font-size:16px;font-weight:500}
+.section-title span{font-size:10px;color:#aaa295;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.category{background:#fffefa;padding:17px;border:1px solid #eee9df;cursor:pointer}
+.category .emoji{font-size:24px}
+.category strong{display:block;font-size:13px;margin-top:12px}
+.category small{color:#aaa295;font-size:10px}
+.panel{background:#fffefa;border:1px solid #eae5db;padding:20px;margin-top:20px}
+.panel h3{font-weight:500;font-size:17px;margin-top:0}
+label{display:block;font-size:12px;color:#777064;margin:15px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #e5dfd4;background:#faf9f5;font-size:14px;color:#333;border-radius:2px}
+input[type=file]{padding:10px;font-size:12px}
+button{border:0;padding:13px 17px;background:#292820;color:white;font-size:13px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#e9e3d8;color:#39362f}
+.actions{display:flex;gap:10px;margin-top:17px}
+.actions button{flex:1}
+.status{font-size:12px;color:#8b806d;line-height:1.7;margin-top:12px;white-space:pre-wrap}
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.preview-card{min-width:0}
+.preview-card small{display:block;color:#8e877b;margin-bottom:8px}
+.preview-image{width:100%;aspect-ratio:1/1;object-fit:contain;background:#eeeae2;border:1px solid #e8e2d8}
+.cream-image{background:#f0eadd}
+.saved-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.saved-card{background:#fffefa;border:1px solid #eae5db;padding:9px;min-width:0}
+.saved-card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f0eadd}
+.saved-card strong{display:block;font-size:13px;margin:8px 0 4px}
+.saved-card small{color:#999084;font-size:11px}
+.delete-btn{background:#eee8de;color:#554d42;padding:8px;margin-top:8px;width:100%;font-size:11px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#faf9f5;border-top:1px solid #e9e4da;display:flex;justify-content:space-around;padding:13px 4px 18px}
+.bottom div{text-align:center;color:#928c80;font-size:10px}
+.bottom b{display:block;font-size:19px;margin-bottom:4px;font-weight:400}
+.bottom .active{color:#292820}
+.hidden{display:none!important}
+.empty{font-size:12px;color:#aaa295;padding:20px 0}
+@media(max-width:380px){h1{font-size:32px}.panel{padding:14px}}
+</style>
 </head>
 <body>
-  <header>
-    <div>
-      <div class="logo">PRIVATE</div>
-      <div class="sub">YOUR PERSONAL WARDROBE</div>
-    </div>
-    <div class="avatar">P</div>
-  </header>
 
-  <main>
-    <section class="welcome">
-      <p>WELCOME TO YOUR PRIVATE SPACE</p>
+<header>
+  <div>
+    <div class="logo">PRIVATE</div>
+    <div class="sub">YOUR PERSONAL WARDROBE</div>
+  </div>
+  <div class="avatar">P</div>
+</header>
+
+<main>
+  <section id="homePage">
+    <div class="welcome">
+      <small>WELCOME TO YOUR PRIVATE SPACE</small>
       <h1>Your Style,<br>Your Story.</h1>
       <div class="desc">整理每一件心爱单品，记录属于你的风格。</div>
-    </section>
+    </div>
 
-    <section class="hero">
+    <div class="hero">
       <small>PRIVATE WARDROBE</small>
       <h2>Your Closet.<br>Your World.</h2>
-      <p>一个专属于你的数字衣橱。</p>
-    </section>
-
-    <div class="section-title">
-      <h3>我的衣橱</h3>
-      <span>MY COLLECTION</span>
+      <p class="desc">一个专属于你的数字衣橱。</p>
     </div>
 
-    <section class="grid">
-      <div class="item"><div class="emoji">👕</div><strong>上衣</strong><small>TOPS</small></div>
-      <div class="item"><div class="emoji">👖</div><strong>裤装</strong><small>BOTTOMS</small></div>
-      <div class="item"><div class="emoji">👗</div><strong>裙装</strong><small>DRESSES</small></div>
-      <div class="item"><div class="emoji">🧥</div><strong>外套</strong><small>OUTERWEAR</small></div>
-      <div class="item"><div class="emoji">👟</div><strong>鞋履</strong><small>SHOES</small></div>
-      <div class="item"><div class="emoji">👜</div><strong>包包</strong><small>BAGS</small></div>
-      <div class="item"><div class="emoji">💍</div><strong>饰品</strong><small>ACCESSORIES</small></div>
-      <div class="item"><div class="emoji">✦</div><strong>其他</strong><small>OTHERS</small></div>
-    </section>
-
     <div class="section-title">
-      <h3>风格，从这里开始</h3>
-      <span>YOUR STYLE</span>
+      <h3>我的衣橱</h3><span>MY COLLECTION</span>
     </div>
-    <p style="font-size:12px;color:#99958b;line-height:1.8">
-      让每一件衣物都有自己的位置，让每一次搭配都成为灵感。
-    </p>
-  </main>
+    <div class="grid" id="categoryGrid"></div>
+  </section>
 
-  <nav class="bottom">
-    <div class="active"><b>⌂</b>首页</div>
-    <div><b>
+  <section id="addPage" class="hidden">
+    <div class="section-title">
+      <h3>添加衣物</h3><span>NEW ITEM</span>
+    </div>
+
+    <div class="panel">
+      <h3>建立你的单品档案</h3>
+
+      <label>衣物照片</label>
+      <input id="photoInput" type="file" accept="image/*">
+
+      <label>衣物名称</label>
+      <input id="itemName" placeholder="例如：米白色针织衫">
+
+      <label>衣物分类</label>
+      <select id="itemCategory">
+        <option value="上衣">上衣</option>
+        <option value="裤装">裤装</option>
+        <option value="裙装">裙装</option>
+        <option value="外套">外套</option>
+        <option value="鞋履">鞋履</option>
+        <option value="包包">包包</option>
+        <option value="饰品">饰品</option>
+        <option value="其他">其他</option>
+      </select>
+
+      <label>品牌（选填）</label>
+      <input id="itemBrand" placeholder="品牌名称">
+
+      <label>颜色（选填）</label>
+      <input id="itemColor" placeholder="例如：奶油白">
+
+      <label>价格（选填）</label>
+      <input id="itemPrice" type="number" min="0" placeholder="请输入价格">
+
+      <div class="actions">
+        <button id="processBtn" type="button">AI 去除背景</button>
+      </div>
+      <div id="status" class="status">选择照片后，点击 AI 去除背景。</div>
+
+      <div id="previewArea" class="hidden">
+        <div class="preview-grid">
+          <div class="preview-card">
+            <small>原始照片</small>
+            <img id="originalPreview" class="preview-image">
+          </div>
+          <div class="preview-card">
+            <small>PRIVATE 米白效果</small>
+            <img id="resultPreview" class="preview-image cream-image">
+          </div>
+        </div>
+        <div class="actions">
+          <button id="saveBtn" type="button">确认保存</button>
+          <button id="cancelBtn" type="button" class="secondary">放弃预览</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="wardrobePage" class="hidden">
+    <div class="section-title">
+      <h3 id="wardrobeTitle">我的衣橱</h3><span>COLLECTION</span>
+    </div>
+    <div id="savedGrid" class="saved-grid"></div>
+    <div id="emptyMessage" class="empty">这里还没有衣物，点击添加开始建立你的衣橱。</div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <div class="active" data-page="homePage"><b>⌂</b>首页</div>
+  <div data-page="wardrobePage"><b>▦</b>衣橱</div>
+  <div data-page="addPage"><b>＋</b>添加</div>
+  <div data-page="wardrobePage"><b>♡</b>收藏</div>
+  <div data-page="homePage"><b>○</b>我的</div>
+</nav>
+
+<script type="module">
+import removeBackground from
+  "https://esm.sh/@imgly/background-removal@1.7.0";
+
+const categories = [
+  ["👕","上衣","TOPS"],
+  ["👖","裤装","BOTTOMS"],
+  ["👗","裙装","DRESSES"],
+  ["🧥","外套","OUTERWEAR"],
+  ["👟","鞋履","SHOES"],
+  ["👜","包包","BAGS"],
+  ["💍","饰品","ACCESSORIES"],
+  ["✦","其他","OTHERS"]
+];
+
+const $ = id => document.getElementById(id);
+
+let originalFile = null;
+let processedBlob = null;
+let originalURL = null;
+let processedURL = null;
+let db = null;
+
+function showPage(pageId) {
+  ["homePage","addPage","wardrobePage"].forEach(id =>
+    $(id).classList.toggle("hidden",id !== pageId)
+  );
+  document.querySelectorAll(".bottom div").forEach(el =>
+    el.classList.toggle("active",el.dataset.page === pageId)
+  );
+}
+
+function renderCategories() {
+  $("categoryGrid").innerHTML = categories.map(c => `
+    <div class="category" data-category="${c[1]}">
+      <div class="emoji">${c[0]}</div>
+      <strong>${c[1]}</strong>
+      <small>${c[2]}</small>
+    </div>
+  `).join("");
+
+  document.querySelectorAll(".category").forEach(el => {
+    el.addEventListener("click", () => {
+      showWardrobe(el.dataset.category);
+    });
+  });
+}
+
+function openDatabase() {
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open("PrivateWardrobeDB",1);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains("items")) {
+        database.createObjectStore("items",{keyPath:"id"});
+      }
+    };
+    request.onsuccess = () => {
+      db = request.result;
+      resolve(db);
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function saveRecord(record) {
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction("items","readwrite");
+    tx.objectStore("items").put(record);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function getRecords() {
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction("items","readonly");
+    const request = tx.objectStore("items").getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function deleteRecord(id) {
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction("items","readwrite");
+    tx.objectStore("items").delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function clearPreview() {
+  processedBlob = null;
+  $("previewArea").classList.add("hidden");
+  if (originalURL) URL.revokeObjectURL(originalURL);
+  if (processedURL) URL.revokeObjectURL(processedURL);
+  originalURL = null;
+  processedURL = null;
+}
+
+function compositeOnCream(foregroundBlob) {
+  return new Promise(async (resolve,reject) => {
+    try {
+      const image = await createImageBitmap(foregroundBlob);
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = canvas.getContext("2d");
+
+      // PRIVATE 专属高级米白色背景
+      ctx.fillStyle = "#F0EADD";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // 柔和自然阴影
+      ctx.save();
+      ctx.shadowColor = "rgba(75,62,45,0.16)";
+      ctx.shadowBlur = Math.max(8,canvas.width * 0.018);
+      ctx.shadowOffsetY = Math.max(3,canvas.height * 0.012);
+      ctx.drawImage(image,0,0);
+      ctx.restore();
+
+      canvas.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error("图片生成失败"));
+      },"image/jpeg",0.92);
+    } catch(error) {
+      reject(error);
+    }
+  });
+}
+
+$("photoInput").addEventListener("change",event => {
+  clearPreview();
+  originalFile = event.target.files[0] || null;
+  if (!originalFile) return;
+
+  if (!originalFile.type.startsWith("image/")) {
+    $("status").textContent = "请选择图片文件。";
+    originalFile = null;
+    return;
+  }
+
+  if (originalFile.size > 15 * 1024 * 1024) {
+    $("status").textContent = "照片太大了，请选择小于15MB的图片。";
+    originalFile = null;
+    return;
+  }
+
+  $("status").textContent = "照片已选择，可以开始 AI 抠图。";
+});
+
+$("processBtn").addEventListener("click",async () => {
+  if (!originalFile) {
+    $("status").textContent = "请先选择一张衣物照片。";
+    return;
+  }
+
+  $("processBtn").disabled = true;
+  $("saveBtn").disabled = true;
+  $("status").textContent =
+    "正在准备 AI 模型。首次使用需要下载模型，可能需要等待一段时间，请不要关闭页面。";
+
+  try {
+    // 在浏览器本地执行 AI 背景移除
+    const transparentBlob = await removeBackground(originalFile,{
+      model:"isnet_quint8",
+      device:"cpu",
+      output:{format:"image/png"}
+    });
+
+    processedBlob = await compositeOnCream(transparentBlob);
+
+    if (originalURL) URL.revokeObjectURL(originalURL);
+    if (processedURL) URL.revokeObjectURL(processedURL);
+
+    originalURL = URL.createObjectURL(originalFile);
+    processedURL = URL.createObjectURL(processedBlob);
+
+    $("originalPreview").src = originalURL;
+    $("resultPreview").src = processedURL;
+    $("previewArea").classList.remove("hidden");
+    $("status").textContent =
+      "处理完成！请检查右侧效果。满意后点击「确认保存」。";
+  } catch(error) {
+    console.error(error);
+    $("status").textContent =
+      "AI 抠图暂时失败。\n请检查网络连接后重试。\n错误：" +
+      (error.message || "未知错误");
+  } finally {
+    $("processBtn").disabled = false;
+    $("saveBtn").disabled = !processedBlob;
+  }
+});
+
+$("saveBtn").addEventListener("click",async () => {
+  if (!processedBlob) return;
+
+  const name = $("itemName").value.trim();
+  if (!name) {
+    $("status").textContent = "请先填写衣物名称。";
+    $("itemName").focus();
+    return;
+  }
+
+  $("saveBtn").disabled = true;
+  $("status").textContent = "正在保存衣物……";
+
+  try {
+    const record = {
+      id:Date.now().toString() + Math.random().toString(16).slice(2),
+      name,
+      category:$("itemCategory").value,
+      brand:$("itemBrand").value.trim(),
+      color:$("itemColor").value.trim(),
+      price:$("itemPrice").value,
+      image:processedBlob,
+      original:originalFile,
+      createdAt:new Date().toISOString()
+    };
+
+    await saveRecord(record);
+
+    clearPreview();
+    $("photoInput").value = "";
+    $("itemName").value = "";
+    $("itemBrand").value = "";
+    $("itemColor").value = "";
+    $("itemPrice").value = "";
+    originalFile = null;
+
+    $("status").textContent = "保存成功！衣物已经加入你的衣橱。";
+    showWardrobe("全部衣物");
+  } catch(error) {
+    console.error(error);
+    $("status").textContent =
+      "保存失败，可能是浏览器存储空间不足。";
+    $("saveBtn").disabled = false;
+  }
+});
+
+$("cancelBtn").addEventListener("click",() => {
+  clearPreview();
+  $("status").textContent = "已放弃本次预览，可以重新选择照片。";
+});
+
+async function showWardrobe(category) {
+  showPage("wardrobePage");
+  $("wardrobeTitle").textContent = category;
+
+  const records = await getRecords();
+  const filtered = category === "全部衣物"
+    ? records
+    : records.filter(item => item.category === category);
+
+  $("savedGrid").innerHTML = "";
+
+  $("emptyMessage").classList.toggle("hidden",filtered.length > 0);
+
+  filtered.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "saved-card";
+
+    const img = document.createElement("img");
+    const imageURL = URL.createObjectURL(item.image);
+    img.src = imageURL;
+    img.onload = () => URL.revokeObjectURL(imageURL);
+
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+
+    const info = document.createElement("small");
+    info.textContent = item.category +
+      (item.brand ? " · " + item.brand : "") +
+      (item.color ? " · " + item.color : "");
+
+    const del = document.createElement("button");
+    del.className = "delete-btn";
+    del.textContent = "删除这件衣物";
+    del.addEventListener("click",async () => {
+      if (!confirm("确定删除这件衣物吗？")) return;
+      await deleteRecord(item.id);
+      showWardrobe(category);
+    });
+
+    card.append(img,name,info,del);
+    $("savedGrid").appendChild(card);
+  });
+}
+
+document.querySelectorAll(".bottom div").forEach(el => {
+  el.addEventListener("click",() => {
+    if (el.dataset.page === "wardrobePage") {
+      showWardrobe("全部衣物");
+    } else {
+      showPage(el.dataset.page);
+    }
+  });
+});
+
+async function init() {
+  renderCategories();
+  try {
+    await openDatabase();
+  } catch(error) {
+    console.error(error);
+    $("status").textContent =
+      "浏览器暂不支持本地衣橱数据库，请更换现代浏览器。";
+  }
+}
+
+init();
+</script>
+</body>
+</html>
