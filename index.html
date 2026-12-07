@@ -256,10 +256,17 @@ async function signOut() {
     : "已退出登录。";
 }
 
-$("signUpBtn").addEventListener("click", signUp);
-$("signInBtn").addEventListener("click", signIn);
-$("signOutBtn").addEventListener("click", signOut);
+if ($("signUpBtn")) {
+  $("signUpBtn").addEventListener("click", signUp);
+}
 
+if ($("signInBtn")) {
+  $("signInBtn").addEventListener("click", signIn);
+}
+
+if ($("signOutBtn")) {
+  $("signOutBtn").addEventListener("click", signOut);
+}
 supabase.auth.onAuthStateChange((_event, session) => {
   $("signOutBtn").classList.toggle("hidden", !session);
 });
