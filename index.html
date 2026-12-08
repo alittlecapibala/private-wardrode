@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f1e9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PRIVATE衣橱">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>PRIVATE 衣橱</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f1e9;color:#292820;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:25px 22px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Georgia,serif;font-size:23px;letter-spacing:4px}
+.sub{font-size:9px;letter-spacing:3px;color:#9b9589;margin-top:6px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#e5ddcf;display:grid;place-items:center}
+main{max-width:650px;margin:auto;padding:10px 20px 100px}
+.welcome{margin:25px 0}
+.welcome small{letter-spacing:3px;color:#9b9589}
+h1{font:normal 38px Georgia,serif;line-height:1.2}
+.desc{font-size:13px;color:#898477;line-height:1.8}
+.hero{background:#e8dfd1;padding:30px 25px;margin:25px 0;border-radius:4px}
+.hero small{letter-spacing:3px;color:#887e6e}
+.hero h2{font:normal 29px Georgia,serif;line-height:1.3}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:30px 0 15px}
+.section-title h3{font-size:16px;font-weight:500}
+.section-title span{font-size:10px;color:#aaa295;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.category{background:#fffefa;padding:17px;border:1px solid #eee9df;cursor:pointer}
+.category .emoji{font-size:24px}
+.category strong{display:block;font-size:13px;margin-top:12px}
+.category small{color:#aaa295;font-size:10px}
+.panel{background:#fffefa;border:1px solid #eae5db;padding:20px;margin-top:20px}
+.panel h3{font-weight:500;font-size:17px;margin-top:0}
+label{display:block;font-size:12px;color:#777064;margin:15px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #e5dfd4;background:#faf9f5;font-size:14px;color:#333;border-radius:2px}
+input[type=file]{padding:10px;font-size:12px}
+button{border:0;padding:13px 17px;background:#292820;color:white;font-size:13px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#e9e3d8;color:#39362f}
+.actions{display:flex;gap:10px;margin-top:17px}
+.actions button{flex:1}
+.status{font-size:12px;color:#8b806d;line-height:1.7;margin-top:12px;white-space:pre-wrap}
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.preview-card{min-width:0}
+.preview-card small{display:block;color:#8e877b;margin-bottom:8px}
+.preview-image{width:100%;aspect-ratio:1/1;object-fit:contain;background:#eeeae2;border:1px solid #e8e2d8}
+.cream-image{background:#f0eadd}
+.saved-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.saved-card{background:#fffefa;border:1px solid #eae5db;padding:9px;min-width:0}
+.saved-card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f0eadd}
+.saved-card strong{display:block;font-size:13px;margin:8px 0 4px}
+.saved-card small{color:#999084;font-size:11px}
+.delete-btn{background:#eee8de;color:#554d42;padding:8px;margin-top:8px;width:100%;font-size:11px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#faf9f5;border-top:1px solid #e9e4da;display:flex;justify-content:space-around;padding:13px 4px 18px}
+.bottom div{text-align:center;color:#928c80;font-size:10px;cursor:pointer}
+.bottom b{display:block;font-size:19px;margin-bottom:4px;font-weight:400}
+.bottom .active{color:#292820}
+.hidden{display:none!important}
+.empty{font-size:12px;color:#aaa295;padding:20px 0}
+@media(max-width:380px){h1{font-size:32px}.panel{padding:14px}}
+
+/* PRIVATE 主题系统 */
+body{transition:background .2s,color .2s}
+body[data-theme="minimal"]{background:#f4f4f4;color:#222}
+body[data-theme="minimal"] .hero{background:#e5e5e5}
+body[data-theme="minimal"] .category,body[data-theme="minimal"] .panel,body[data-theme="minimal"] .saved-card{background:#fff;border-color:#e3e3e3}
+body[data-theme="minimal"] .bottom{background:#fff;border-color:#ddd}
+body[data-theme="pink"]{background:#fff2f5;color:#49343c}
+body[data-theme="pink"] .hero{background:#f6dfe7}
+body[data-theme="pink"] .category,body[data-theme="pink"] .panel,body[data-theme="pink"] .saved-card{background:#fffafd;border-color:#f1dce4}
+body[data-theme="pink"] .bottom{background:#fffafd;border-color:#f1dce4}
+body[data-theme="tech"]{background:#171b22;color:#edf0f5}
+body[data-theme="tech"] .hero{background:#293341}
+body[data-theme="tech"] .hero small,body[data-theme="tech"] .desc,body[data-theme="tech"] .section-title span{color:#b2bdcc}
+body[data-theme="tech"] .category,body[data-theme="tech"] .panel,body[data-theme="tech"] .saved-card{background:#222a35;border-color:#3a4655;color:#edf0f5}
+body[data-theme="tech"] input,body[data-theme="tech"] select{background:#18212b;color:#edf0f5;border-color:#435064}
+body[data-theme="tech"] .bottom{background:#202833;border-color:#3a4655}
+body[data-theme="tech"] .bottom div{color:#aeb9c8}
+body[data-theme="nature"]{background:#edf1e8;color:#344033}
+body[data-theme="nature"] .hero{background:#dce6d6}
+body[data-theme="nature"] .category,body[data-theme="nature"] .panel,body[data-theme="nature"] .saved-card{background:#fbfcf8;border-color:#dce5d7}
+body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.settings-grid button{width:100%}
+#backupFile{display:none}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">PRIVATE</div>
+    <div class="sub">YOUR PERSONAL WARDROBE</div>
+  </div>
+  <div class="avatar">P</div>
+</header>
+
+<main>
+  <section id="authPanel" class="panel hidden">
+    <h3>PRIVATE 账号中心</h3>
+    <p class="desc">登录你的专属账号，管理私人衣橱。</p>
+    <label>电子邮箱</label>
+    <input id="authEmail" type="email" placeholder="请输入邮箱">
+    <label>登录密码</label>
+    <input id="authPassword" type="password" placeholder="请输入密码">
+    <div class="actions">
+      <button id="signUpBtn" type="button">注册账号</button>
+      <button id="signInBtn" type="button" class="secondary">登录</button>
+    </div>
+    <div id="authStatus" class="status"></div>
+    <button id="signOutBtn" type="button" class="secondary hidden">退出登录</button>
+  </section>
+
+  <section id="homePage">
+    <div class="welcome">
+      <small>WELCOME TO YOUR PRIVATE SPACE</small>
+      <h1>Your Style,<br>Your Story.</h1>
+      <div class="desc">整理每一件心爱单品，记录属于你的风格。</div>
+    </div>
+    <div class="hero">
+      <small>PRIVATE WARDROBE</small>
+      <h2>Your Closet.<br>Your World.</h2>
+      <p class="desc">一个专属于你的数字衣橱。</p>
+    </div>
+    <div class="section-title">
+      <h3>我的衣橱</h3><span>MY COLLECTION</span>
+    </div>
+    <div class="grid" id="categoryGrid"></div>
+    <section class="panel" id="settingsPanel">
+      <h3>衣橱设置</h3>
+      <label for="themeSelect">选择主题</label>
+      <select id="themeSelect">
+        <option value="classic">高级轻奢 · 米白</option>
+        <option value="minimal">极简现代 · 黑白灰</option>
+        <option value="pink">梦幻少女 · 奶油粉</option>
+        <option value="tech">未来科技 · 深色</option>
+        <option value="nature">自然治愈 · 原木绿</option>
+      </select>
+      <div class="section-title"><h3>数据备份与恢复</h3><span>YOUR DATA</span></div>
+      <p class="desc">衣物资料和照片目前保存在这台设备。建议定期导出备份，并把备份文件保存到安全位置。</p>
+      <div class="settings-grid">
+        <button id="exportBackupBtn" type="button">导出衣橱备份</button>
+        <button id="importBackupBtn" type="button" class="secondary">导入备份文件</button>
+      </div>
+      <input id="backupFile" type="file" accept="application/json,.json">
+      <div id="backupStatus" class="status">本机衣物数据将在页面启动后读取。</div>
+    </section>
+  </section>
+
+  <section id="addPage" class="hidden">
+    <div class="section-title">
+      <h3>添加衣物</h3><span>NEW ITEM</span>
+    </div>
+    <div class="panel">
+      <h3>建立你的单品档案</h3>
+      <label>衣物照片</label>
+      <input id="photoInput" type="file" accept="image/*">
+      <label>衣物名称</label>
+      <input id="itemName" placeholder="例如：米白色针织衫">
+      <label>衣物分类</label>
+      <select id="itemCategory">
+        <option value="上衣">上衣</option>
+        <option value="裤装">裤装</option>
+        <option value="裙装">裙装</option>
+        <option value="外套">外套</option>
+        <option value="鞋履">鞋履</option>
+        <option value="包包">包包</option>
+        <option value="饰品">饰品</option>
+        <option value="其他">其他</option>
+      </select>
+      <label>品牌（选填）</label>
+      <input id="itemBrand" placeholder="品牌名称">
+      <label>颜色（选填）</label>
+      <input id="itemColor" placeholder="例如：奶油白">
+      <label>价格（选填）</label>
+      <input id="itemPrice" type="number" min="0" placeholder="请输入价格">
+      <div class="actions">
+        <button id="processBtn" type="button">美化照片</button>
+      </div>
+      <div id="status" class="status">选择照片后，点击美化照片。</div>
+      <div id="previewArea" class="hidden">
+        <div class="preview-grid">
+          <div class="preview-card">
+            <small>原始照片</small>
+            <img id="originalPreview" class="preview-image">
+          </div>
+          <div class="preview-card">
+            <small>PRIVATE 米白效果</small>
+            <img id="resultPreview" class="preview-image cream-image">
+          </div>
+        </div>
+        <div class="actions">
+          <button id="saveBtn" type="button">确认保存</button>
+          <button id="cancelBtn" type="button" class="secondary">放弃预览</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="wardrobePage" class="hidden">
+    <div class="section-title">
+      <h3 id="wardrobeTitle">我的衣橱</h3><span>COLLECTION</span>
+    </div>
+    <input id="wardrobeSearch" type="search" placeholder="搜索衣物名称、品牌或颜色" style="margin-bottom:14px;">
+    <div id="savedGrid" class="saved-grid"></div>
+    <div id="emptyMessage" class="empty">这里还没有衣物，点击添加开始建立你的衣橱。</div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <div class="active" data-page="homePage"><b>⌂</b>首页</div>
+  <div data-page="wardrobePage"><b>▦</b>衣橱</div>
+  <div data-page="addPage"><b>＋</b>添加</div>
+  <div data-page="wardrobePage"><b>♡</b>收藏</div>
+  <div data-page="homePage"><b>○</b>我的</div>
+</nav>
+
+<script>
+const categories = [
+  ["👕","上衣","TOPS"], ["👖","裤装","BOTTOMS"], ["👗","裙装","DRESSES"],
+  ["🧥","外套","OUTERWEAR"], ["👟","鞋履","SHOES"], ["👜","包包","BAGS"],
+  ["💍","饰品","ACCESSORIES"], ["✦","其他","OTHERS"]
+];
+const $ = id => document.getElementById(id);
+
+let db = null;
+let originalFile = null;
+let processedBlob = null;
+let originalURL = null;
+let processedURL = null;
+let editingId = null;
+let activeCategory = "全部衣物";
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("PrivateWardrobeDB", 1);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains("items")) {
+        database.createObjectStore("items", { keyPath: "id" });
+      }
+    };
+    request.onsuccess = () => { db = request.result; resolve(db); };
+    request.onerror = () => reject(request.error);
+  });
+}
+function saveRecord(record) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("items", "readwrite");
+    tx.objectStore("items").put(record);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+function getRecords() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("items", "readonly");
+    const req = tx.objectStore("items").getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+function deleteRecord(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("items", "readwrite");
+    tx.objectStore("items").delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+function showPage(pageId) {
+  ["homePage","addPage","wardrobePage"].forEach(id =>
+    $(id).classList.toggle("hidden", id !== pageId)
+  );
+  document.querySelectorAll(".bottom div").forEach(el =>
+    el.classList.toggle("active", el.dataset.page === pageId)
+  );
+}
+function renderCategories() {
+  $("categoryGrid").innerHTML = categories.map(c => `
+    <div class="category" data-category="${c[1]}">
+      <div class="emoji">${c[0]}</div><strong>${c[1]}</strong><small>${c[2]}</small>
+    </div>`).join("");
+  document.querySelectorAll(".category").forEach(el =>
+    el.addEventListener("click", () => showWardrobe(el.dataset.category))
+  );
+}
+function clearPreview() {
+  processedBlob = null;
+  $("previewArea").classList.add("hidden");
+  if (originalURL) URL.revokeObjectURL(originalURL);
+  if (processedURL) URL.revokeObjectURL(processedURL);
+  originalURL = processedURL = null;
+}
+function compositeOnCream(file) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const image = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width; canvas.height = image.height;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#F0EADD";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.shadowColor = "rgba(75,62,45,0.16)";
+      ctx.shadowBlur = Math.max(8, canvas.width * 0.018);
+      ctx.shadowOffsetY = Math.max(3, canvas.height * 0.012);
+      ctx.drawImage(image, 0, 0);
+      ctx.restore();
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("图片生成失败")), "image/jpeg", 0.92);
+    } catch (e) { reject(e); }
+  });
+}
+function resetForm() {
+  clearPreview();
+  originalFile = null;
+  $("photoInput").value = "";
+  $("itemName").value = "";
+  $("itemBrand").value = "";
+  $("itemColor").value = "";
+  $("itemPrice").value = "";
+  $("itemCategory").value = "上衣";
+  editingId = null;
+  $("processBtn").textContent = "美化照片";
+  $("saveBtn").textContent = "确认保存";
+  $("status").textContent = "选择照片后，点击美化照片。";
+}
+$("photoInput").addEventListener("change", e => {
+  clearPreview();
+  originalFile = e.target.files[0] || null;
+  if (!originalFile) return;
+  if (!originalFile.type.startsWith("image/")) {
+    $("status").textContent = "请选择图片文件。"; originalFile = null; return;
+  }
+  if (originalFile.size > 15 * 1024 * 1024) {
+    $("status").textContent = "照片太大了，请选择小于15MB的图片。"; originalFile = null; return;
+  }
+  $("status").textContent = "照片已选择，可以开始美化。";
+});
+$("processBtn").addEventListener("click", async () => {
+  if (!originalFile) {
+    $("status").textContent = editingId ? "如需更换照片，请先选择新照片。" : "请先选择一张衣物照片。";
+    return;
+  }
+  $("processBtn").disabled = true;
+  $("saveBtn").disabled = true;
+  $("status").textContent = "正在美化照片……";
+  try {
+    processedBlob = await compositeOnCream(originalFile);
+    originalURL = URL.createObjectURL(originalFile);
+    processedURL = URL.createObjectURL(processedBlob);
+    $("originalPreview").src = originalURL;
+    $("resultPreview").src = processedURL;
+    $("previewArea").classList.remove("hidden");
+    $("status").textContent = "照片美化完成，确认后保存。";
+  } catch (e) {
+    console.error(e); $("status").textContent = "照片美化失败，请重新选择照片。";
+  } finally {
+    $("processBtn").disabled = false;
+    $("saveBtn").disabled = false;
+  }
+});
+$("saveBtn").addEventListener("click", async () => {
+  const name = $("itemName").value.trim();
+  if (!name) { $("status").textContent = "请填写衣物名称。"; $("itemName").focus(); return; }
+  if (!editingId && !processedBlob) {
+    $("status").textContent = "请先选择照片并点击美化照片。"; return;
+  }
+  $("saveBtn").disabled = true;
+  $("status").textContent = "正在保存到本机……";
+  try {
+    const existing = editingId ? (await getRecords()).find(x => x.id === editingId) : null;
+    const record = {
+      id: editingId || (Date.now().toString() + Math.random().toString(16).slice(2)),
+      name,
+      category: $("itemCategory").value,
+      brand: $("itemBrand").value.trim(),
+      color: $("itemColor").value.trim(),
+      price: $("itemPrice").value,
+      image: processedBlob || existing.image,
+      original: originalFile || existing?.original || null,
+      createdAt: existing?.createdAt || new Date().toISOString()
+    };
+    await saveRecord(record);
+    resetForm();
+    $("status").textContent = "已保存在这台设备的私人衣橱中。";
+    await showWardrobe(activeCategory);
+  } catch (e) {
+    console.error(e);
+    $("status").textContent = "保存失败：" + (e.message || "请重试。");
+    $("saveBtn").disabled = false;
+  }
+});
+$("cancelBtn").addEventListener("click", () => {
+  resetForm();
+});
+async function editItem(id) {
+  const item = (await getRecords()).find(x => x.id === id);
+  if (!item) return;
+  editingId = id;
+  $("itemName").value = item.name || "";
+  $("itemCategory").value = item.category || "其他";
+  $("itemBrand").value = item.brand || "";
+  $("itemColor").value = item.color || "";
+  $("itemPrice").value = item.price || "";
+  originalFile = null;
+  processedBlob = null;
+  $("processBtn").textContent = "选择新照片后美化";
+  $("saveBtn").textContent = "保存修改";
+  $("status").textContent = "正在编辑单品；不更换照片也可以直接保存文字修改。";
+  if (item.image) {
+    const url = URL.createObjectURL(item.image);
+    $("resultPreview").src = url;
+    $("previewArea").classList.remove("hidden");
+    if (processedURL) URL.revokeObjectURL(processedURL);
+    processedURL = url;
+    $("originalPreview").src = item.original ? URL.createObjectURL(item.original) : url;
+  }
+  showPage("addPage");
+}
+async function showWardrobe(category) {
+  activeCategory = category;
+  showPage("wardrobePage");
+  $("wardrobeTitle").textContent = category === "全部衣物" ? "我的衣橱" : category;
+  $("savedGrid").innerHTML = "";
+  const all = await getRecords();
+  const term = ($("wardrobeSearch").value || "").trim().toLowerCase();
+  const items = all.filter(item =>
+    (category === "全部衣物" || item.category === category) &&
+    (!term || [item.name,item.brand,item.color,item.category].some(v => String(v || "").toLowerCase().includes(term)))
+  ).sort((a,b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  $("emptyMessage").classList.toggle("hidden", items.length > 0);
+  $("emptyMessage").textContent = items.length ? "" : "这里还没有衣物，点击添加开始建立你的衣橱。";
+  for (const item of items) {
+    const card = document.createElement("div"); card.className = "saved-card";
+    const img = document.createElement("img");
+    if (item.image) img.src = URL.createObjectURL(item.image);
+    img.alt = item.name || "衣物照片";
+    const name = document.createElement("strong"); name.textContent = item.name || "未命名单品";
+    const info = document.createElement("small");
+    info.textContent = [item.category,item.brand,item.color,item.price ? "¥"+item.price : ""].filter(Boolean).join(" · ");
+    const edit = document.createElement("button"); edit.className = "delete-btn secondary";
+    edit.textContent = "编辑单品"; edit.addEventListener("click", () => editItem(item.id));
+    const del = document.createElement("button"); del.className = "delete-btn";
+    del.textContent = "删除这件衣物";
+    del.addEventListener("click", async () => {
+      if (!confirm("确定从本机衣橱删除这件衣物吗？")) return;
+      del.disabled = true;
+      try { await deleteRecord(item.id); await showWardrobe(category); }
+      catch(e) { alert("删除失败："+(e.message || "请重试")); del.disabled = false; }
+    });
+    card.append(img,name,info,edit,del); $("savedGrid").appendChild(card);
+  }
+}
+$("wardrobeSearch").addEventListener("input", () => showWardrobe(activeCategory));
+document.querySelectorAll(".bottom div").forEach(el => el.addEventListener("click", () => {
+  if (el.dataset.page === "wardrobePage") showWardrobe("全部衣物");
+  else if (el.dataset.page === "addPage") { resetForm(); showPage("addPage"); }
+  else showPage(el.dataset.page);
+}));
+// 主题设置：只保存在当前设备，不影响衣物资料
+const THEME_KEY = "privateWardrobeTheme";
+function applyTheme(theme) {
+  const allowed = ["classic", "minimal", "pink", "tech", "nature"];
+  const selected = allowed.includes(theme) ? theme : "classic";
+  document.body.dataset.theme = selected;
+  const selector = $("themeSelect");
+  if (selector) selector.value = selected;
+  try { localStorage.setItem(THEME_KEY, selected); } catch (e) {}
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      resolve(result.includes(",") ? result.split(",")[1] : "");
+    };
+    reader.onerror = () => reject(reader.error || new Error("读取照片失败"));
+    reader.readAsDataURL(blob);
+  });
+}
+function base64ToBlob(base64, type) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: type || "image/jpeg" });
+}
+async function exportBackup() {
+  const status = $("backupStatus");
+  const button = $("exportBackupBtn");
+  button.disabled = true;
+  status.textContent = "正在整理衣物资料和照片……";
+  try {
+    const records = await getRecords();
+    const packed = [];
+    for (const item of records) {
+      packed.push({
+        ...item,
+        image: item.image ? { data: await blobToBase64(item.image), type: item.image.type || "image/jpeg" } : null,
+        original: item.original ? { data: await blobToBase64(item.original), type: item.original.type || "image/jpeg" } : null
+      });
+    }
+    const backup = { format: "PRIVATE_WARDROBE_BACKUP", version: 1, exportedAt: new Date().toISOString(), items: packed };
+    const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "PRIVATE衣橱备份_" + new Date().toISOString().slice(0,10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    status.textContent = `备份完成！共导出 ${records.length} 件衣物（含已有照片）。请妥善保存下载的 JSON 文件。`;
+  } catch (e) {
+    console.error(e);
+    status.textContent = "备份失败：" + (e.message || "请重试");
+  } finally { button.disabled = false; }
+}
+async function importBackupFile(file) {
+  const status = $("backupStatus");
+  if (!file) return;
+  status.textContent = "正在检查备份文件……";
+  try {
+    const backup = JSON.parse(await file.text());
+    if (backup.format !== "PRIVATE_WARDROBE_BACKUP" || !Array.isArray(backup.items)) {
+      throw new Error("这不是 PRIVATE 衣橱导出的有效备份文件");
+    }
+    if (!confirm(`备份中有 ${backup.items.length} 件衣物。导入会把资料合并到当前衣橱；相同编号的单品将以备份内容覆盖。是否继续？`)) {
+      status.textContent = "已取消导入，当前衣橱没有变化。";
+      $("backupFile").value = "";
+      return;
+    }
+    let count = 0;
+    for (const raw of backup.items) {
+      if (!raw || !raw.id || typeof raw.name !== "string") continue;
+      const item = { ...raw };
+      item.image = raw.image && raw.image.data ? base64ToBlob(raw.image.data, raw.image.type) : null;
+      item.original = raw.original && raw.original.data ? base64ToBlob(raw.original.data, raw.original.type) : null;
+      await saveRecord(item);
+      count++;
+    }
+    status.textContent = `导入完成！成功恢复 ${count} 件衣物。`;
+    await showWardrobe("全部衣物");
+  } catch (e) {
+    console.error(e);
+    status.textContent = "导入失败：" + (e.message || "文件可能已损坏");
+  } finally { $("backupFile").value = ""; }
+}
+
+$("themeSelect").addEventListener("change", e => applyTheme(e.target.value));
+$("exportBackupBtn").addEventListener("click", exportBackup);
+$("importBackupBtn").addEventListener("click", () => $("backupFile").click());
+$("backupFile").addEventListener("change", e => importBackupFile(e.target.files[0]));
+
+async function init() {
+  applyTheme((() => { try { return localStorage.getItem(THEME_KEY) || "classic"; } catch(e) { return "classic"; } })());
+  renderCategories();
+  try {
+    await openDatabase();
+    const items = await getRecords();
+    $("authPanel").classList.add("hidden");
+    $("emptyMessage").textContent = items.length ? "" : "这里还没有衣物，点击添加开始建立你的衣橱。";
+    $("backupStatus").textContent = `本机已保存 ${items.length} 件衣物。数据目前仅保存在这台设备，建议定期导出备份。`;
+  } catch(e) {
+    console.error(e);
+    $("emptyMessage").textContent = "本地衣橱初始化失败：" + (e.message || "请刷新页面重试。");
+  }
+}
+init();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.error("PWA 离线功能注册失败：", error);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
