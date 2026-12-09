@@ -89,6 +89,27 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
 .settings-grid button{width:100%}
 #backupFile{display:none}
 
+
+/* PRIVATE 穿搭工作室 */
+.studio-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.studio-actions button{width:100%;min-height:54px;line-height:1.5}
+.outfit-section{margin-top:18px}
+.item-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.pick-item{display:flex;align-items:center;gap:9px;background:#faf9f5;border:1px solid #eae5db;padding:8px;min-width:0}
+.pick-item img{width:58px;height:58px;object-fit:contain;background:#f0eadd;flex-shrink:0}
+.pick-item span{font-size:12px;min-width:0;overflow-wrap:anywhere}
+.pick-item input{width:auto;margin:0;flex-shrink:0}
+.look-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.look-card{background:#fffefa;border:1px solid #eae5db;padding:9px;min-width:0}
+.look-card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f0eadd}
+.look-card strong{display:block;font-size:13px;margin:8px 0 4px;overflow-wrap:anywhere}
+.look-card small{display:block;color:#999084;font-size:11px;line-height:1.6}
+.look-card button{width:100%;margin-top:8px}
+.look-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.look-preview img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f0eadd}
+#portfolioPreview{width:100%;max-height:300px;object-fit:contain;background:#f0eadd;margin-top:12px}
+@media(max-width:380px){.item-picker{grid-template-columns:1fr}.studio-actions{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body>
@@ -132,6 +153,15 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
       <h3>我的衣橱</h3><span>MY COLLECTION</span>
     </div>
     <div class="grid" id="categoryGrid"></div>
+    <section class="panel" id="studioPanel">
+      <h3>穿搭工作室</h3>
+      <p class="desc">用自己的衣物组合造型，获取每日灵感，并收藏喜欢的穿搭。</p>
+      <div class="studio-actions">
+        <button type="button" id="openBuilderBtn">✦ 组合穿搭</button>
+        <button type="button" id="todayIdeaBtn" class="secondary">☀ 今日穿搭灵感</button>
+        <button type="button" id="openPortfolioBtn" class="secondary">♡ 穿搭作品集</button>
+      </div>
+    </section>
     <section class="panel" id="settingsPanel">
       <h3>衣橱设置</h3>
       <label for="themeSelect">选择主题</label>
@@ -211,13 +241,49 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
     <div id="savedGrid" class="saved-grid"></div>
     <div id="emptyMessage" class="empty">这里还没有衣物，点击添加开始建立你的衣橱。</div>
   </section>
+
+  <section id="outfitPage" class="hidden">
+    <div class="section-title"><h3>穿搭工作室</h3><span>YOUR LOOKS</span></div>
+    <div class="panel">
+      <h3>组合一套穿搭</h3>
+      <p class="desc">从衣橱里勾选单品，保存成一套搭配。至少选择一件衣物。</p>
+      <label for="outfitTitle">搭配名称</label>
+      <input id="outfitTitle" placeholder="例如：周末咖啡约会">
+      <div id="builderItems" class="item-picker"></div>
+      <div class="actions"><button type="button" id="saveCombinationBtn">保存这套搭配</button></div>
+      <div id="builderStatus" class="status"></div>
+    </div>
+    <div class="panel outfit-section">
+      <h3>今日穿搭灵感</h3>
+      <p class="desc">根据你衣橱里已有的单品随机组合，不会上传你的照片或资料。</p>
+      <button type="button" id="generateTodayBtn">重新生成一套</button>
+      <div id="todayLook" class="look-preview"></div>
+      <div id="todayStatus" class="status">点击上方按钮，生成今天的穿搭建议。</div>
+      <button type="button" id="saveTodayBtn" class="secondary hidden">收藏这套建议</button>
+    </div>
+    <div class="panel outfit-section">
+      <h3>穿搭作品集</h3>
+      <p class="desc">上传你真实穿搭的照片，记录标题和心得。照片保存在本机。</p>
+      <label for="portfolioPhoto">穿搭照片</label>
+      <input id="portfolioPhoto" type="file" accept="image/*">
+      <label for="portfolioTitle">作品名称</label>
+      <input id="portfolioTitle" placeholder="例如：秋日通勤穿搭">
+      <label for="portfolioNote">穿搭备注（选填）</label>
+      <input id="portfolioNote" placeholder="记录搭配灵感或场合">
+      <img id="portfolioPreview" class="hidden" alt="穿搭照片预览">
+      <div class="actions"><button type="button" id="savePortfolioBtn">保存到作品集</button></div>
+      <div id="portfolioStatus" class="status"></div>
+      <div id="portfolioGrid" class="look-grid"></div>
+    </div>
+  </section>
+
 </main>
 
 <nav class="bottom">
   <div class="active" data-page="homePage"><b>⌂</b>首页</div>
   <div data-page="wardrobePage"><b>▦</b>衣橱</div>
   <div data-page="addPage"><b>＋</b>添加</div>
-  <div data-page="wardrobePage"><b>♡</b>收藏</div>
+  <div data-page="outfitPage"><b>✧</b>穿搭</div>
   <div data-page="homePage"><b>○</b>我的</div>
 </nav>
 
@@ -239,11 +305,14 @@ let activeCategory = "全部衣物";
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("PrivateWardrobeDB", 1);
+    const request = indexedDB.open("PrivateWardrobeDB", 2);
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains("items")) {
         database.createObjectStore("items", { keyPath: "id" });
+      }
+      if (!database.objectStoreNames.contains("outfits")) {
+        database.createObjectStore("outfits", { keyPath: "id" });
       }
     };
     request.onsuccess = () => { db = request.result; resolve(db); };
@@ -274,8 +343,33 @@ function deleteRecord(id) {
     tx.onerror = () => reject(tx.error);
   });
 }
+function saveOutfit(record) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("outfits", "readwrite");
+    tx.objectStore("outfits").put(record);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+function getOutfits() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("outfits", "readonly");
+    const req = tx.objectStore("outfits").getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+function deleteOutfit(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("outfits", "readwrite");
+    tx.objectStore("outfits").delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+const makeId = () => Date.now().toString() + Math.random().toString(16).slice(2);
 function showPage(pageId) {
-  ["homePage","addPage","wardrobePage"].forEach(id =>
+  ["homePage","addPage","wardrobePage","outfitPage"].forEach(id =>
     $(id).classList.toggle("hidden", id !== pageId)
   );
   document.querySelectorAll(".bottom div").forEach(el =>
@@ -462,6 +556,7 @@ $("wardrobeSearch").addEventListener("input", () => showWardrobe(activeCategory)
 document.querySelectorAll(".bottom div").forEach(el => el.addEventListener("click", () => {
   if (el.dataset.page === "wardrobePage") showWardrobe("全部衣物");
   else if (el.dataset.page === "addPage") { resetForm(); showPage("addPage"); }
+  else if (el.dataset.page === "outfitPage") showOutfitStudio();
   else showPage(el.dataset.page);
 }));
 // 主题设置：只保存在当前设备，不影响衣物资料
@@ -507,7 +602,12 @@ async function exportBackup() {
         original: item.original ? { data: await blobToBase64(item.original), type: item.original.type || "image/jpeg" } : null
       });
     }
-    const backup = { format: "PRIVATE_WARDROBE_BACKUP", version: 1, exportedAt: new Date().toISOString(), items: packed };
+    const outfits = await getOutfits();
+    const packedOutfits = [];
+    for (const look of outfits) {
+      packedOutfits.push({ ...look, photo: look.photo ? { data: await blobToBase64(look.photo), type: look.photo.type || "image/jpeg" } : null });
+    }
+    const backup = { format: "PRIVATE_WARDROBE_BACKUP", version: 2, exportedAt: new Date().toISOString(), items: packed, outfits: packedOutfits };
     const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -515,7 +615,7 @@ async function exportBackup() {
     a.download = "PRIVATE衣橱备份_" + new Date().toISOString().slice(0,10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    status.textContent = `备份完成！共导出 ${records.length} 件衣物（含已有照片）。请妥善保存下载的 JSON 文件。`;
+    status.textContent = `备份完成！共导出 ${records.length} 件衣物和 ${packedOutfits.length} 套穿搭作品（含照片）。请妥善保存下载的 JSON 文件。`;
   } catch (e) {
     console.error(e);
     status.textContent = "备份失败：" + (e.message || "请重试");
@@ -544,7 +644,15 @@ async function importBackupFile(file) {
       await saveRecord(item);
       count++;
     }
-    status.textContent = `导入完成！成功恢复 ${count} 件衣物。`;
+    let outfitCount = 0;
+    for (const rawLook of (Array.isArray(backup.outfits) ? backup.outfits : [])) {
+      if (!rawLook || !rawLook.id) continue;
+      const look = { ...rawLook };
+      look.photo = rawLook.photo && rawLook.photo.data ? base64ToBlob(rawLook.photo.data, rawLook.photo.type) : null;
+      await saveOutfit(look);
+      outfitCount++;
+    }
+    status.textContent = `导入完成！成功恢复 ${count} 件衣物和 ${outfitCount} 套穿搭作品。`;
     await showWardrobe("全部衣物");
   } catch (e) {
     console.error(e);
@@ -557,15 +665,137 @@ $("exportBackupBtn").addEventListener("click", exportBackup);
 $("importBackupBtn").addEventListener("click", () => $("backupFile").click());
 $("backupFile").addEventListener("change", e => importBackupFile(e.target.files[0]));
 
+// 穿搭工作室：本地组合、每日灵感和照片作品集
+let currentTodayItems = [];
+let portfolioFile = null;
+function showOutfitStudio() {
+  showPage("outfitPage");
+  renderBuilderItems();
+  renderPortfolio();
+}
+async function renderBuilderItems() {
+  const host = $("builderItems");
+  const items = await getRecords();
+  host.innerHTML = "";
+  if (!items.length) {
+    host.innerHTML = '<div class="empty">你的衣橱还没有单品。先添加几件衣物，就可以开始组合穿搭。</div>';
+    return;
+  }
+  items.sort((a,b) => String(a.category).localeCompare(String(b.category)));
+  for (const item of items) {
+    const label = document.createElement("label");
+    label.className = "pick-item";
+    const check = document.createElement("input");
+    check.type = "checkbox"; check.value = item.id; check.className = "builder-check";
+    const img = document.createElement("img");
+    if (item.image) img.src = URL.createObjectURL(item.image);
+    img.alt = item.name || "衣物";
+    const text = document.createElement("span");
+    text.textContent = `${item.name || "未命名单品"} · ${item.category || "其他"}`;
+    label.append(check,img,text); host.appendChild(label);
+  }
+}
+function makeLookCard(look, itemMap) {
+  const card = document.createElement("div"); card.className = "look-card";
+  if (look.photo) {
+    const img = document.createElement("img"); img.src = URL.createObjectURL(look.photo); img.alt = look.title || "穿搭作品"; card.appendChild(img);
+  } else {
+    const preview = document.createElement("div"); preview.className = "look-preview";
+    (look.itemIds || []).slice(0,3).forEach(id => {
+      const item = itemMap.get(id);
+      if (item && item.image) { const img = document.createElement("img"); img.src = URL.createObjectURL(item.image); img.alt = item.name || "单品"; preview.appendChild(img); }
+    });
+    if (!preview.children.length) preview.textContent = "穿搭组合";
+    card.appendChild(preview);
+  }
+  const title = document.createElement("strong"); title.textContent = look.title || "未命名穿搭";
+  const note = document.createElement("small");
+  const names = (look.itemIds || []).map(id => itemMap.get(id)?.name).filter(Boolean);
+  note.textContent = [look.note, names.length ? names.join("、") : "", new Date(look.createdAt || Date.now()).toLocaleDateString()].filter(Boolean).join(" · ");
+  const del = document.createElement("button"); del.className = "delete-btn"; del.textContent = "删除作品";
+  del.addEventListener("click", async () => { if (!confirm("确定删除这套穿搭作品吗？")) return; await deleteOutfit(look.id); renderPortfolio(); });
+  card.append(title,note,del); return card;
+}
+async function renderPortfolio() {
+  const host = $("portfolioGrid"); if (!host) return;
+  host.innerHTML = "";
+  const [looks, items] = await Promise.all([getOutfits(), getRecords()]);
+  const itemMap = new Map(items.map(item => [item.id,item]));
+  looks.sort((a,b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  if (!looks.length) { host.innerHTML = '<div class="empty">作品集还是空的，保存一套组合或上传一张穿搭照片吧。</div>'; return; }
+  looks.forEach(look => host.appendChild(makeLookCard(look,itemMap)));
+}
+$("openBuilderBtn").addEventListener("click", showOutfitStudio);
+$("openPortfolioBtn").addEventListener("click", showOutfitStudio);
+$("todayIdeaBtn").addEventListener("click", () => { showOutfitStudio(); generateTodayLook(); });
+$("saveCombinationBtn").addEventListener("click", async () => {
+  const ids = [...document.querySelectorAll(".builder-check:checked")].map(el => el.value);
+  if (!ids.length) { $("builderStatus").textContent = "请至少勾选一件衣物。"; return; }
+  const title = $("outfitTitle").value.trim() || "我的穿搭组合";
+  await saveOutfit({ id: makeId(), type: "combination", title, itemIds: ids, note: "", createdAt: new Date().toISOString() });
+  $("builderStatus").textContent = `已保存「${title}」，共选择 ${ids.length} 件单品。`;
+  $("outfitTitle").value = "";
+  document.querySelectorAll(".builder-check").forEach(el => el.checked = false);
+  renderPortfolio();
+});
+function pickRandom(list) { return list.length ? list[Math.floor(Math.random()*list.length)] : null; }
+async function generateTodayLook() {
+  const items = await getRecords();
+  const host = $("todayLook"); host.innerHTML = ""; currentTodayItems = [];
+  if (!items.length) { $("todayStatus").textContent = "衣橱里还没有单品，先添加几件衣物吧。"; $("saveTodayBtn").classList.add("hidden"); return; }
+  const groups = {
+    "上衣": items.filter(x => x.category === "上衣"),
+    "下装": items.filter(x => ["裤装","裙装"].includes(x.category)),
+    "鞋履": items.filter(x => x.category === "鞋履"),
+    "外套": items.filter(x => x.category === "外套"),
+    "包包": items.filter(x => x.category === "包包")
+  };
+  ["上衣","下装","鞋履","外套","包包"].forEach(key => { const chosen = pickRandom(groups[key]); if (chosen) currentTodayItems.push(chosen); });
+  if (!currentTodayItems.length) currentTodayItems = [pickRandom(items)].filter(Boolean);
+  currentTodayItems.forEach(item => {
+    const wrap = document.createElement("div");
+    const img = document.createElement("img"); if (item.image) img.src = URL.createObjectURL(item.image); img.alt = item.name;
+    const caption = document.createElement("small"); caption.textContent = `${item.category} · ${item.name}`;
+    wrap.append(img,caption); host.appendChild(wrap);
+  });
+  $("todayStatus").textContent = `为你从现有衣橱随机挑选了 ${currentTodayItems.length} 件单品。这是本地规则生成的搭配灵感，不是 AI 试穿效果。`;
+  $("saveTodayBtn").classList.remove("hidden");
+}
+$("generateTodayBtn").addEventListener("click", generateTodayLook);
+$("saveTodayBtn").addEventListener("click", async () => {
+  if (!currentTodayItems.length) return;
+  await saveOutfit({ id: makeId(), type: "suggestion", title: "今日穿搭灵感", itemIds: currentTodayItems.map(x => x.id), note: "由本地衣橱随机生成", createdAt: new Date().toISOString() });
+  $("todayStatus").textContent = "已收藏到穿搭作品集。"; renderPortfolio();
+});
+$("portfolioPhoto").addEventListener("change", e => {
+  portfolioFile = e.target.files[0] || null;
+  const preview = $("portfolioPreview");
+  if (!portfolioFile) { preview.classList.add("hidden"); return; }
+  if (!portfolioFile.type.startsWith("image/") || portfolioFile.size > 15*1024*1024) {
+    portfolioFile = null; e.target.value = ""; preview.classList.add("hidden");
+    $("portfolioStatus").textContent = "请选择小于 15MB 的图片文件。"; return;
+  }
+  preview.src = URL.createObjectURL(portfolioFile); preview.classList.remove("hidden");
+  $("portfolioStatus").textContent = "照片已选择，可以保存到作品集。";
+});
+$("savePortfolioBtn").addEventListener("click", async () => {
+  if (!portfolioFile) { $("portfolioStatus").textContent = "请先选择一张穿搭照片。"; return; }
+  const title = $("portfolioTitle").value.trim() || "我的穿搭作品";
+  await saveOutfit({ id: makeId(), type: "photo", title, note: $("portfolioNote").value.trim(), itemIds: [], photo: portfolioFile, createdAt: new Date().toISOString() });
+  portfolioFile = null; $("portfolioPhoto").value = ""; $("portfolioTitle").value = ""; $("portfolioNote").value = ""; $("portfolioPreview").classList.add("hidden");
+  $("portfolioStatus").textContent = "已保存到本机穿搭作品集。"; renderPortfolio();
+});
+
 async function init() {
   applyTheme((() => { try { return localStorage.getItem(THEME_KEY) || "classic"; } catch(e) { return "classic"; } })());
   renderCategories();
   try {
     await openDatabase();
     const items = await getRecords();
+    const looks = await getOutfits();
     $("authPanel").classList.add("hidden");
     $("emptyMessage").textContent = items.length ? "" : "这里还没有衣物，点击添加开始建立你的衣橱。";
-    $("backupStatus").textContent = `本机已保存 ${items.length} 件衣物。数据目前仅保存在这台设备，建议定期导出备份。`;
+    $("backupStatus").textContent = `本机已保存 ${items.length} 件衣物、${looks.length} 套穿搭作品。数据目前仅保存在这台设备，建议定期导出备份。`;
   } catch(e) {
     console.error(e);
     $("emptyMessage").textContent = "本地衣橱初始化失败：" + (e.message || "请刷新页面重试。");
