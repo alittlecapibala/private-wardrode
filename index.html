@@ -109,17 +109,27 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
 .look-preview img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f0eadd}
 #portfolioPreview{width:100%;max-height:300px;object-fit:contain;background:#f0eadd;margin-top:12px}
 @media(max-width:380px){.item-picker{grid-template-columns:1fr}.studio-actions{grid-template-columns:1fr 1fr}}
-.model-avatar{width:112px;height:112px;border-radius:50%;background:#eee7dc;display:grid;place-items:center;margin:8px auto 16px;font-size:54px}
+.model-portrait-wrap{width:min(100%,280px);margin:18px auto 14px;padding:22px 16px 16px;background:linear-gradient(145deg,#f5f0e7,#e8dfd1);border:1px solid #e6ddcf;text-align:center}
+.model-avatar{width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.72);border:1px solid rgba(130,115,94,.18);display:grid;place-items:center;margin:0 auto 12px;font-size:54px;color:#80735f;box-shadow:0 10px 24px rgba(74,60,42,.08)}
+.model-portrait-label{font:10px Georgia,serif;letter-spacing:3px;color:#928674}
+.model-preview-meta{text-align:center;font-size:11px;color:#948a7b;margin:0 0 12px;letter-spacing:.5px}
 .model-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .model-note{background:#f5f1e9;padding:12px;font-size:12px;line-height:1.7;color:#7d7467;margin-top:14px}
 body[data-theme="tech"] .model-avatar{background:#293341}
 body[data-theme="tech"] .model-note{background:#18212b;color:#b2bdcc}
 @media(max-width:380px){.model-fields{grid-template-columns:1fr}}
-.model-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
-.model-list-card{border:1px solid #e7e0d5;background:#faf9f5;padding:12px;text-align:left;color:#39362f;min-width:0}
-.model-list-card.active{border:2px solid #81745f;background:#f0eadf;padding:11px}
-.model-list-card strong{display:block;font-size:13px;overflow-wrap:anywhere}
-.model-list-card small{display:block;color:#8e877b;font-size:10px;margin-top:5px}
+.model-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.model-list-card{border:1px solid #e7e0d5;background:#faf9f5;padding:12px;text-align:left;color:#39362f;min-width:0;display:flex;align-items:center;gap:10px;min-height:88px}
+.model-list-card.active{border:2px solid #81745f;background:#f0eadf;padding:11px;box-shadow:0 5px 16px rgba(70,58,40,.06)}
+.model-list-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#eee7dc,#ded2c1);color:#766953;font-size:25px}
+.model-list-info{min-width:0}
+.model-list-card strong{display:block;font-size:13px;overflow-wrap:anywhere;line-height:1.4}
+.model-list-card small{display:block;color:#8e877b;font-size:10px;margin-top:5px;line-height:1.5}
+.model-list-card .model-selected{font-size:9px;color:#81745f;letter-spacing:1px;margin-top:4px}
+body[data-theme="tech"] .model-portrait-wrap{background:linear-gradient(145deg,#293341,#202833);border-color:#435064}
+body[data-theme="tech"] .model-avatar{background:#18212b;color:#d4c5a8;border-color:#435064}
+body[data-theme="tech"] .model-portrait-label,body[data-theme="tech"] .model-preview-meta{color:#b2bdcc}
+body[data-theme="tech"] .model-list-avatar{background:linear-gradient(145deg,#344255,#202833);color:#d4c5a8}
 .model-new-btn{width:100%}
 body[data-theme="tech"] .model-list-card{background:#18212b;color:#edf0f5;border-color:#435064}
 body[data-theme="tech"] .model-list-card.active{background:#293341;border-color:#aeb9c8}
@@ -305,9 +315,13 @@ body[data-theme="tech"] .model-list-card.active{background:#293341;border-color:
         <div id="modelList" class="model-list"></div>
         <button type="button" id="newModelBtn" class="secondary model-new-btn">＋ 新建数字模特</button>
       </div>
-      <div class="model-avatar" id="modelAvatar">✦</div>
+      <div class="model-portrait-wrap">
+        <div class="model-avatar" id="modelAvatar">✦</div>
+        <div class="model-portrait-label">PRIVATE MODEL PROFILE</div>
+      </div>
       <h3 style="text-align:center;margin-bottom:4px" id="modelPreviewName">我的专属模特</h3>
-      <p class="desc" style="text-align:center">填写基础资料，建立你的虚拟形象档案。</p>
+      <p class="model-preview-meta" id="modelPreviewMeta">尚未设置形象 · 等待完善基础资料</p>
+      <p class="desc" style="text-align:center">填写基础资料，建立你的专属虚拟形象档案。</p>
       <label for="modelName">模特名称</label>
       <input id="modelName" maxlength="24" placeholder="例如：我的日常模特">
       <label for="modelStyle">模特形象类型</label>
@@ -897,11 +911,26 @@ function renderModelList() {
   profiles.forEach(profile => {
     const card = document.createElement("button");
     card.type = "button";
-    card.className = "model-list-card" + (profile.id === activeModelId ? " active" : "");
-    const name = document.createElement("strong"); name.textContent = profile.name || "未命名模特";
+    const selected = profile.id === activeModelId;
+    card.className = "model-list-card" + (selected ? " active" : "");
     const styleNames = {female:"优雅女模特",male:"简约男模特",neutral:"中性风模特",custom:"自定义形象"};
-    const meta = document.createElement("small"); meta.textContent = `${styleNames[profile.style] || "自定义形象"}${profile.height ? " · " + profile.height + " cm" : ""}`;
-    card.append(name, meta);
+    const symbols = {female:"♀",male:"♂",neutral:"◇",custom:"✦"};
+    const portrait = document.createElement("span");
+    portrait.className = "model-list-avatar";
+    portrait.textContent = symbols[profile.style] || "✦";
+    const info = document.createElement("span");
+    info.className = "model-list-info";
+    const name = document.createElement("strong"); name.textContent = profile.name || "未命名模特";
+    const meta = document.createElement("small");
+    meta.textContent = `${styleNames[profile.style] || "自定义形象"}${profile.height ? " · " + profile.height + " cm" : " · 未填写身高"}`;
+    info.append(name, meta);
+    if (selected) {
+      const flag = document.createElement("span");
+      flag.className = "model-selected";
+      flag.textContent = "CURRENT MODEL";
+      info.appendChild(flag);
+    }
+    card.append(portrait, info);
     card.addEventListener("click", () => {
       activeModelId = profile.id; creatingNewModel = false; setActiveModelId(profile.id);
       fillModelForm(profile); renderModelList();
@@ -916,11 +945,14 @@ function fillModelForm(profile) {
     fields.forEach(id => { const el = $(id); if (el) el.value = id === "modelStyle" ? "female" : ""; });
     $("modelPreviewName").textContent = "新建数字模特";
     $("modelAvatar").textContent = "✦";
+    $("modelPreviewMeta").textContent = "尚未设置形象 · 等待完善基础资料";
     return;
   }
   fields.forEach(id => { const el = $(id); if (el) el.value = profile[id.replace("model","").toLowerCase()] ?? (id === "modelStyle" ? "female" : ""); });
+  const styleNames = {female:"优雅女模特",male:"简约男模特",neutral:"中性风模特",custom:"自定义形象"};
   $("modelPreviewName").textContent = profile.name || "我的专属模特";
   $("modelAvatar").textContent = ({female:"♀",male:"♂",neutral:"◇",custom:"✦"})[profile.style] || "✦";
+  $("modelPreviewMeta").textContent = `${styleNames[profile.style] || "自定义形象"}${profile.height ? " · 身高 " + profile.height + " cm" : " · 身高待完善"}`;
 }
 function renderModelProfile() {
   const profiles = loadModelProfiles();
