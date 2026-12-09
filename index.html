@@ -109,6 +109,24 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
 .look-preview img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f0eadd}
 #portfolioPreview{width:100%;max-height:300px;object-fit:contain;background:#f0eadd;margin-top:12px}
 @media(max-width:380px){.item-picker{grid-template-columns:1fr}.studio-actions{grid-template-columns:1fr 1fr}}
+
+.model-look-panel{margin-top:16px}
+.model-look-preview-wrap{margin-top:18px;padding:14px;background:linear-gradient(145deg,#f7f3eb,#eee7db);border:1px solid #e6ddcf}
+.model-look-preview-heading{font-size:13px;font-weight:600;letter-spacing:.5px;margin-bottom:12px}
+.model-look-preview-heading span{display:block;font:9px Georgia,serif;letter-spacing:2px;color:#988b78;margin-top:4px}
+.model-look-preview{display:grid;grid-template-columns:minmax(110px,.85fr) minmax(0,1.15fr);gap:12px;align-items:start;min-height:160px}
+.model-look-person{min-width:0;text-align:center}
+.model-look-person img{width:100%;max-height:250px;aspect-ratio:3/4;object-fit:cover;border-radius:58px 58px 12px 12px;background:#e5ddcf}
+.model-look-person strong{display:block;font-size:12px;margin-top:7px;overflow-wrap:anywhere}
+.model-look-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.model-look-item{min-width:0;text-align:center;background:rgba(255,255,255,.72);padding:7px;border:1px solid rgba(150,135,112,.16)}
+.model-look-item img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f0eadd}
+.model-look-item small{display:block;font-size:10px;line-height:1.4;margin-top:5px;overflow-wrap:anywhere}
+.model-look-tip{font-size:11px;line-height:1.7;color:#958b7c;margin:10px 0 0}
+body[data-theme="tech"] .model-look-preview-wrap{background:#202b37;border-color:#435064}
+body[data-theme="tech"] .model-look-item{background:#293746;border-color:#435064}
+body[data-theme="tech"] .model-look-item small,body[data-theme="tech"] .model-look-preview-heading span{color:#b7c2ce}
+@media(max-width:380px){.model-look-preview{grid-template-columns:1fr}.model-look-person img{max-width:190px}}
 .model-portrait-wrap{width:min(100%,280px);margin:18px auto 14px;padding:22px 16px 16px;background:linear-gradient(145deg,#f5f0e7,#e8dfd1);border:1px solid #e6ddcf;text-align:center}
 .model-avatar-frame{width:132px;height:156px;margin:0 auto 12px;position:relative;overflow:hidden;border-radius:68px 68px 18px 18px;background:rgba(255,255,255,.72);border:1px solid rgba(130,115,94,.18);box-shadow:0 10px 24px rgba(74,60,42,.08)}
 .model-avatar{width:100%;height:100%;border:0;border-radius:inherit;background:transparent;display:grid;place-items:center;margin:0;font-size:54px;color:#80735f}
@@ -353,6 +371,22 @@ body[data-theme="tech"] .model-list-card.active{background:#293341;border-color:
       <div class="model-note">🔒 资料仅保存在当前设备，不会自动上传。身材尺寸均为选填；以后可用于辅助虚拟试衣的比例设置。当前版本还不会生成真实 3D 人体或自动换装。</div>
       <div class="actions"><button type="button" id="saveModelBtn">保存数字模特资料</button><button type="button" id="clearModelBtn" class="secondary">删除当前模特</button></div>
       <div id="modelStatus" class="status">尚未创建数字模特档案。</div>
+    </div>
+    <div class="panel model-look-panel">
+      <h3>为这位模特搭配衣橱单品</h3>
+      <p class="desc">选择衣橱中的单品，生成专属搭配方案，并保存到穿搭作品集。</p>
+      <div id="modelLookItems" class="item-picker"></div>
+      <div class="model-look-preview-wrap">
+        <div class="model-look-preview-heading">搭配预览 <span>MODEL LOOK PREVIEW</span></div>
+        <div id="modelLookPreview" class="model-look-preview">
+          <div class="empty">先选择一位数字模特和衣橱单品。</div>
+        </div>
+      </div>
+      <label for="modelLookTitle">搭配名称</label>
+      <input id="modelLookTitle" maxlength="40" placeholder="例如：周末简约休闲风">
+      <div class="actions"><button type="button" id="saveModelLookBtn">保存这套模特搭配</button></div>
+      <div id="modelLookStatus" class="status">选择单品后即可预览搭配方案。</div>
+      <p class="model-look-tip">说明：当前版本是模特照片与单品图片的搭配展示板，不会把衣服真实合成到人物身上，也不是 AI 虚拟试穿。</p>
     </div>
   </section>
 
@@ -802,7 +836,7 @@ function makeLookCard(look, itemMap) {
   const title = document.createElement("strong"); title.textContent = look.title || "未命名穿搭";
   const note = document.createElement("small");
   const names = (look.itemIds || []).map(id => itemMap.get(id)?.name).filter(Boolean);
-  note.textContent = [look.note, names.length ? names.join("、") : "", new Date(look.createdAt || Date.now()).toLocaleDateString()].filter(Boolean).join(" · ");
+  note.textContent = [look.modelName ? `模特：${look.modelName}` : "", look.note, names.length ? names.join("、") : "", new Date(look.createdAt || Date.now()).toLocaleDateString()].filter(Boolean).join(" · ");
   const del = document.createElement("button"); del.className = "delete-btn"; del.textContent = "删除作品";
   del.addEventListener("click", async () => { if (!confirm("确定删除这套穿搭作品吗？")) return; await deleteOutfit(look.id); renderPortfolio(); });
   card.append(title,note,del); return card;
@@ -998,6 +1032,7 @@ function renderModelList() {
       activeModelId = profile.id; creatingNewModel = false; setActiveModelId(profile.id);
       fillModelForm(profile); renderModelList();
       $("modelStatus").textContent = `已切换到「${profile.name || "未命名模特"}」。`;
+      renderModelLookBuilder();
     });
     host.appendChild(card);
   });
@@ -1035,6 +1070,138 @@ function renderModelProfile() {
   $("modelStatus").textContent = active ? `已载入「${active.name || "未命名模特"}」档案。修改后可保存。` : "尚未创建数字模特档案。点击上方按钮创建第一位。";
   $("modelEntryPanel").querySelector("button").textContent = profiles.length ? `✧ 管理我的 ${profiles.length} 位数字模特` : "✧ 创建我的数字模特";
 }
+
+let modelLookItemsCache = [];
+
+async function renderModelLookBuilder() {
+  const host = $("modelLookItems");
+  if (!host) return;
+  host.innerHTML = "";
+  const profile = creatingNewModel ? null : getActiveModelProfile();
+  const items = await getRecords();
+  modelLookItemsCache = items;
+
+  if (!profile) {
+    host.innerHTML = '<div class="empty">请先创建并保存一位数字模特，再为她/他搭配衣橱单品。</div>';
+    $("modelLookPreview").innerHTML = '<div class="empty">尚未选择数字模特。</div>';
+    $("modelLookStatus").textContent = "先创建数字模特档案。";
+    return;
+  }
+  if (!items.length) {
+    host.innerHTML = '<div class="empty">衣橱里还没有单品，请先添加衣物。</div>';
+    updateModelLookPreview();
+    return;
+  }
+
+  items.sort((a,b) => {
+    const order = ["上衣","裤装","裙装","外套","鞋履","包包","饰品","其他"];
+    return order.indexOf(a.category) - order.indexOf(b.category);
+  });
+  items.forEach(item => {
+    const label = document.createElement("label");
+    label.className = "pick-item";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.value = item.id;
+    check.className = "model-look-check";
+    check.addEventListener("change", updateModelLookPreview);
+    const img = document.createElement("img");
+    if (item.image) img.src = URL.createObjectURL(item.image);
+    img.alt = item.name || "衣物";
+    const text = document.createElement("span");
+    text.textContent = `${item.name || "未命名单品"} · ${item.category || "其他"}`;
+    label.append(check,img,text);
+    host.appendChild(label);
+  });
+  updateModelLookPreview();
+}
+
+function updateModelLookPreview() {
+  const host = $("modelLookPreview");
+  if (!host) return;
+  const profile = creatingNewModel ? null : getActiveModelProfile();
+  const ids = [...document.querySelectorAll(".model-look-check:checked")].map(el => el.value);
+  const selected = ids.map(id => modelLookItemsCache.find(item => item.id === id)).filter(Boolean);
+  host.innerHTML = "";
+
+  if (!profile) {
+    host.innerHTML = '<div class="empty">请先创建数字模特。</div>';
+    return;
+  }
+
+  const person = document.createElement("div");
+  person.className = "model-look-person";
+  if (profile.photoData) {
+    const img = document.createElement("img");
+    img.src = profile.photoData;
+    img.alt = `${profile.name || "数字模特"}形象照片`;
+    person.appendChild(img);
+  } else {
+    const fallback = document.createElement("div");
+    fallback.className = "empty";
+    fallback.textContent = "这位模特还没有上传照片";
+    person.appendChild(fallback);
+  }
+  const name = document.createElement("strong");
+  name.textContent = profile.name || "我的数字模特";
+  person.appendChild(name);
+
+  const itemsWrap = document.createElement("div");
+  itemsWrap.className = "model-look-items";
+  if (!selected.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "勾选右侧衣橱单品，即可生成搭配预览。";
+    itemsWrap.appendChild(empty);
+  } else {
+    selected.forEach(item => {
+      const tile = document.createElement("div");
+      tile.className = "model-look-item";
+      if (item.image) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(item.image);
+        img.alt = item.name || "单品";
+        tile.appendChild(img);
+      }
+      const caption = document.createElement("small");
+      caption.textContent = `${item.category || "其他"} · ${item.name || "未命名单品"}`;
+      tile.appendChild(caption);
+      itemsWrap.appendChild(tile);
+    });
+  }
+  host.append(person,itemsWrap);
+  $("modelLookStatus").textContent = selected.length
+    ? `已选择 ${selected.length} 件单品，可以保存这套搭配。`
+    : "请从衣橱中勾选想搭配的单品。";
+}
+
+$("saveModelLookBtn").addEventListener("click", async () => {
+  const profile = creatingNewModel ? null : getActiveModelProfile();
+  if (!profile) {
+    $("modelLookStatus").textContent = "请先创建并保存当前数字模特。";
+    return;
+  }
+  const ids = [...document.querySelectorAll(".model-look-check:checked")].map(el => el.value);
+  if (!ids.length) {
+    $("modelLookStatus").textContent = "请至少选择一件衣橱单品。";
+    return;
+  }
+  const title = $("modelLookTitle").value.trim() || `${profile.name || "数字模特"}的专属搭配`;
+  await saveOutfit({
+    id: makeId(),
+    type: "modelLook",
+    title,
+    modelId: profile.id,
+    modelName: profile.name || "未命名模特",
+    itemIds: ids,
+    note: "与数字模特关联的穿搭方案",
+    createdAt: new Date().toISOString()
+  });
+  $("modelLookTitle").value = "";
+  $("modelLookStatus").textContent = `已保存「${title}」，并关联到「${profile.name || "未命名模特"}」。可在穿搭作品集中查看。`;
+  renderPortfolio();
+});
+
 function startNewModel() {
   activeModelId = null; creatingNewModel = true; setActiveModelId(null);
   fillModelForm(null); renderModelList();
@@ -1042,7 +1209,7 @@ function startNewModel() {
   $("modelStatus").textContent = "正在创建新模特。填写资料后点击保存，即可加入模特列表。";
   $("modelName").focus();
 }
-$("openModelBtn").addEventListener("click", () => { renderModelProfile(); showPage("modelPage"); });
+$("openModelBtn").addEventListener("click", () => { renderModelProfile(); showPage("modelPage"); renderModelLookBuilder(); });
 $("newModelBtn").addEventListener("click", startNewModel);
 
 $("chooseModelPhotoBtn").addEventListener("click", () => $("modelPhotoInput").click());
@@ -1095,6 +1262,7 @@ $("saveModelBtn").addEventListener("click", () => {
   activeModelId = profile.id; creatingNewModel = false; setActiveModelId(profile.id);
   renderModelList(); fillModelForm(profile);
   $("modelStatus").textContent = `保存成功！「${profile.name}」已保存。当前共有 ${profiles.length} 位数字模特，资料会包含在下次导出的备份中。`;
+  renderModelLookBuilder();
   $("modelEntryPanel").querySelector("button").textContent = `✧ 管理我的 ${profiles.length} 位数字模特`;
 });
 $("clearModelBtn").addEventListener("click", () => {
@@ -1105,6 +1273,7 @@ $("clearModelBtn").addEventListener("click", () => {
   if (!saveModelProfiles(remaining)) { $("modelStatus").textContent = "删除失败，请检查设备存储空间。"; return; }
   activeModelId = remaining[0]?.id || null; creatingNewModel = false; setActiveModelId(activeModelId);
   renderModelProfile();
+  renderModelLookBuilder();
   $("modelStatus").textContent = `已删除该模特。还剩 ${remaining.length} 位。`;
 });
 
