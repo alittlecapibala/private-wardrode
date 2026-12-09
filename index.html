@@ -110,7 +110,10 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
 #portfolioPreview{width:100%;max-height:300px;object-fit:contain;background:#f0eadd;margin-top:12px}
 @media(max-width:380px){.item-picker{grid-template-columns:1fr}.studio-actions{grid-template-columns:1fr 1fr}}
 .model-portrait-wrap{width:min(100%,280px);margin:18px auto 14px;padding:22px 16px 16px;background:linear-gradient(145deg,#f5f0e7,#e8dfd1);border:1px solid #e6ddcf;text-align:center}
-.model-avatar{width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.72);border:1px solid rgba(130,115,94,.18);display:grid;place-items:center;margin:0 auto 12px;font-size:54px;color:#80735f;box-shadow:0 10px 24px rgba(74,60,42,.08)}
+.model-avatar-frame{width:132px;height:156px;margin:0 auto 12px;position:relative;overflow:hidden;border-radius:68px 68px 18px 18px;background:rgba(255,255,255,.72);border:1px solid rgba(130,115,94,.18);box-shadow:0 10px 24px rgba(74,60,42,.08)}
+.model-avatar{width:100%;height:100%;border:0;border-radius:inherit;background:transparent;display:grid;place-items:center;margin:0;font-size:54px;color:#80735f}
+.model-photo-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.model-photo-actions{justify-content:center}
 .model-portrait-label{font:10px Georgia,serif;letter-spacing:3px;color:#928674}
 .model-preview-meta{text-align:center;font-size:11px;color:#948a7b;margin:0 0 12px;letter-spacing:.5px}
 .model-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -121,7 +124,7 @@ body[data-theme="tech"] .model-note{background:#18212b;color:#b2bdcc}
 .model-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .model-list-card{border:1px solid #e7e0d5;background:#faf9f5;padding:12px;text-align:left;color:#39362f;min-width:0;display:flex;align-items:center;gap:10px;min-height:88px}
 .model-list-card.active{border:2px solid #81745f;background:#f0eadf;padding:11px;box-shadow:0 5px 16px rgba(70,58,40,.06)}
-.model-list-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#eee7dc,#ded2c1);color:#766953;font-size:25px}
+.model-list-avatar{width:48px;height:56px;flex:0 0 48px;border-radius:28px 28px 9px 9px;display:grid;place-items:center;background:linear-gradient(145deg,#eee7dc,#ded2c1);color:#766953;font-size:25px;object-fit:cover}
 .model-list-info{min-width:0}
 .model-list-card strong{display:block;font-size:13px;overflow-wrap:anywhere;line-height:1.4}
 .model-list-card small{display:block;color:#8e877b;font-size:10px;margin-top:5px;line-height:1.5}
@@ -316,9 +319,18 @@ body[data-theme="tech"] .model-list-card.active{background:#293341;border-color:
         <button type="button" id="newModelBtn" class="secondary model-new-btn">＋ 新建数字模特</button>
       </div>
       <div class="model-portrait-wrap">
-        <div class="model-avatar" id="modelAvatar">✦</div>
+        <div class="model-avatar-frame">
+          <div class="model-avatar" id="modelAvatar">✦</div>
+          <img id="modelPhotoPreview" class="model-photo-preview hidden" alt="数字模特形象照片预览">
+        </div>
         <div class="model-portrait-label">PRIVATE MODEL PROFILE</div>
       </div>
+      <input id="modelPhotoInput" type="file" accept="image/*" class="hidden">
+      <div class="actions model-photo-actions">
+        <button type="button" id="chooseModelPhotoBtn" class="secondary">上传模特形象照片</button>
+        <button type="button" id="removeModelPhotoBtn" class="secondary">移除照片</button>
+      </div>
+      <p class="desc" style="text-align:center">每位模特可设置自己的照片。选择后先预览，再点击下方保存资料。</p>
       <h3 style="text-align:center;margin-bottom:4px" id="modelPreviewName">我的专属模特</h3>
       <p class="model-preview-meta" id="modelPreviewMeta">尚未设置形象 · 等待完善基础资料</p>
       <p class="desc" style="text-align:center">填写基础资料，建立你的专属虚拟形象档案。</p>
@@ -899,6 +911,52 @@ function getActiveModelProfile() {
   if (!id) { try { id = localStorage.getItem(ACTIVE_MODEL_KEY); } catch (e) {} }
   return profiles.find(x => x.id === id) || profiles[0] || null;
 }
+
+let pendingModelPhotoData = null;
+
+function setModelPhotoPreview(dataUrl) {
+  const img = $("modelPhotoPreview");
+  const fallback = $("modelAvatar");
+  if (dataUrl) {
+    img.src = dataUrl;
+    img.classList.remove("hidden");
+    fallback.classList.add("hidden");
+  } else {
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+    fallback.classList.remove("hidden");
+  }
+}
+
+function compressModelPhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith("image/")) {
+      reject(new Error("请选择有效的图片文件。"));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("图片读取失败，请重试。"));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error("无法识别这张图片，请换一张。"));
+      image.onload = () => {
+        const maxSide = 560;
+        const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#F0EADD";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function renderModelList() {
   const profiles = loadModelProfiles();
   const host = $("modelList");
@@ -915,9 +973,14 @@ function renderModelList() {
     card.className = "model-list-card" + (selected ? " active" : "");
     const styleNames = {female:"优雅女模特",male:"简约男模特",neutral:"中性风模特",custom:"自定义形象"};
     const symbols = {female:"♀",male:"♂",neutral:"◇",custom:"✦"};
-    const portrait = document.createElement("span");
+    const portrait = profile.photoData ? document.createElement("img") : document.createElement("span");
     portrait.className = "model-list-avatar";
-    portrait.textContent = symbols[profile.style] || "✦";
+    if (profile.photoData) {
+      portrait.src = profile.photoData;
+      portrait.alt = `${profile.name || "数字模特"}形象照片`;
+    } else {
+      portrait.textContent = symbols[profile.style] || "✦";
+    }
     const info = document.createElement("span");
     info.className = "model-list-info";
     const name = document.createElement("strong"); name.textContent = profile.name || "未命名模特";
@@ -946,6 +1009,9 @@ function fillModelForm(profile) {
     $("modelPreviewName").textContent = "新建数字模特";
     $("modelAvatar").textContent = "✦";
     $("modelPreviewMeta").textContent = "尚未设置形象 · 等待完善基础资料";
+    pendingModelPhotoData = null;
+    setModelPhotoPreview(null);
+    $("modelPhotoInput").value = "";
     return;
   }
   fields.forEach(id => { const el = $(id); if (el) el.value = profile[id.replace("model","").toLowerCase()] ?? (id === "modelStyle" ? "female" : ""); });
@@ -953,6 +1019,9 @@ function fillModelForm(profile) {
   $("modelPreviewName").textContent = profile.name || "我的专属模特";
   $("modelAvatar").textContent = ({female:"♀",male:"♂",neutral:"◇",custom:"✦"})[profile.style] || "✦";
   $("modelPreviewMeta").textContent = `${styleNames[profile.style] || "自定义形象"}${profile.height ? " · 身高 " + profile.height + " cm" : " · 身高待完善"}`;
+  pendingModelPhotoData = profile.photoData || null;
+  setModelPhotoPreview(pendingModelPhotoData);
+  $("modelPhotoInput").value = "";
 }
 function renderModelProfile() {
   const profiles = loadModelProfiles();
@@ -975,6 +1044,28 @@ function startNewModel() {
 }
 $("openModelBtn").addEventListener("click", () => { renderModelProfile(); showPage("modelPage"); });
 $("newModelBtn").addEventListener("click", startNewModel);
+
+$("chooseModelPhotoBtn").addEventListener("click", () => $("modelPhotoInput").click());
+$("modelPhotoInput").addEventListener("change", async event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  $("modelStatus").textContent = "正在处理照片并生成预览…";
+  try {
+    pendingModelPhotoData = await compressModelPhoto(file);
+    setModelPhotoPreview(pendingModelPhotoData);
+    $("modelStatus").textContent = "照片预览已更新。确认效果后，点击「保存数字模特资料」即可保存。";
+  } catch (error) {
+    $("modelStatus").textContent = error.message || "照片处理失败，请重试。";
+    event.target.value = "";
+  }
+});
+$("removeModelPhotoBtn").addEventListener("click", () => {
+  pendingModelPhotoData = null;
+  setModelPhotoPreview(null);
+  $("modelPhotoInput").value = "";
+  $("modelStatus").textContent = "照片已从预览中移除。点击「保存数字模特资料」后才会正式移除已保存照片。";
+});
+
 $("saveModelBtn").addEventListener("click", () => {
   const numericFields = ["modelHeight","modelShoulder","modelChest","modelWaist","modelHip"];
   for (const id of numericFields) {
@@ -995,6 +1086,7 @@ $("saveModelBtn").addEventListener("click", () => {
     chest: $("modelChest").value,
     waist: $("modelWaist").value,
     hip: $("modelHip").value,
+    photoData: pendingModelPhotoData || "",
     updatedAt: new Date().toISOString()
   };
   const index = profiles.findIndex(x => x.id === profile.id);
