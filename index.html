@@ -109,6 +109,12 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
 .look-preview img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f0eadd}
 #portfolioPreview{width:100%;max-height:300px;object-fit:contain;background:#f0eadd;margin-top:12px}
 @media(max-width:380px){.item-picker{grid-template-columns:1fr}.studio-actions{grid-template-columns:1fr 1fr}}
+.model-avatar{width:112px;height:112px;border-radius:50%;background:#eee7dc;display:grid;place-items:center;margin:8px auto 16px;font-size:54px}
+.model-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.model-note{background:#f5f1e9;padding:12px;font-size:12px;line-height:1.7;color:#7d7467;margin-top:14px}
+body[data-theme="tech"] .model-avatar{background:#293341}
+body[data-theme="tech"] .model-note{background:#18212b;color:#b2bdcc}
+@media(max-width:380px){.model-fields{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -161,6 +167,11 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
         <button type="button" id="todayIdeaBtn" class="secondary">☀ 今日穿搭灵感</button>
         <button type="button" id="openPortfolioBtn" class="secondary">♡ 穿搭作品集</button>
       </div>
+    </section>
+    <section class="panel" id="modelEntryPanel">
+      <h3>专属数字模特</h3>
+      <p class="desc">建立你的数字模特基础档案，为后续虚拟试衣做准备。</p>
+      <button type="button" id="openModelBtn">✧ 创建我的数字模特</button>
     </section>
     <section class="panel" id="settingsPanel">
       <h3>衣橱设置</h3>
@@ -277,6 +288,34 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
     </div>
   </section>
 
+  <section id="modelPage" class="hidden">
+    <div class="section-title"><h3>我的数字模特</h3><span>MY MODEL</span></div>
+    <div class="panel">
+      <div class="model-avatar" id="modelAvatar">✦</div>
+      <h3 style="text-align:center;margin-bottom:4px" id="modelPreviewName">我的专属模特</h3>
+      <p class="desc" style="text-align:center">填写基础资料，建立你的虚拟形象档案。</p>
+      <label for="modelName">模特名称</label>
+      <input id="modelName" maxlength="24" placeholder="例如：我的日常模特">
+      <label for="modelStyle">模特形象类型</label>
+      <select id="modelStyle">
+        <option value="female">优雅女模特</option>
+        <option value="male">简约男模特</option>
+        <option value="neutral">中性风模特</option>
+        <option value="custom">自定义形象</option>
+      </select>
+      <div class="model-fields">
+        <div><label for="modelHeight">身高（cm）</label><input id="modelHeight" type="number" min="100" max="230" placeholder="例如：165"></div>
+        <div><label for="modelShoulder">肩宽（cm）</label><input id="modelShoulder" type="number" min="20" max="80" placeholder="选填"></div>
+        <div><label for="modelChest">胸围（cm）</label><input id="modelChest" type="number" min="40" max="180" placeholder="选填"></div>
+        <div><label for="modelWaist">腰围（cm）</label><input id="modelWaist" type="number" min="30" max="180" placeholder="选填"></div>
+        <div><label for="modelHip">臀围（cm）</label><input id="modelHip" type="number" min="40" max="200" placeholder="选填"></div>
+      </div>
+      <div class="model-note">🔒 资料仅保存在当前设备，不会自动上传。身材尺寸均为选填；以后可用于辅助虚拟试衣的比例设置。当前版本还不会生成真实 3D 人体或自动换装。</div>
+      <div class="actions"><button type="button" id="saveModelBtn">保存数字模特资料</button><button type="button" id="clearModelBtn" class="secondary">清空资料</button></div>
+      <div id="modelStatus" class="status">尚未创建数字模特档案。</div>
+    </div>
+  </section>
+
 </main>
 
 <nav class="bottom">
@@ -369,7 +408,7 @@ function deleteOutfit(id) {
 }
 const makeId = () => Date.now().toString() + Math.random().toString(16).slice(2);
 function showPage(pageId) {
-  ["homePage","addPage","wardrobePage","outfitPage"].forEach(id =>
+  ["homePage","addPage","wardrobePage","outfitPage","modelPage"].forEach(id =>
     $(id).classList.toggle("hidden", id !== pageId)
   );
   document.querySelectorAll(".bottom div").forEach(el =>
@@ -607,7 +646,8 @@ async function exportBackup() {
     for (const look of outfits) {
       packedOutfits.push({ ...look, photo: look.photo ? { data: await blobToBase64(look.photo), type: look.photo.type || "image/jpeg" } : null });
     }
-    const backup = { format: "PRIVATE_WARDROBE_BACKUP", version: 2, exportedAt: new Date().toISOString(), items: packed, outfits: packedOutfits };
+    const modelProfile = loadModelProfile();
+    const backup = { format: "PRIVATE_WARDROBE_BACKUP", version: 3, exportedAt: new Date().toISOString(), items: packed, outfits: packedOutfits, modelProfile };
     const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -615,7 +655,7 @@ async function exportBackup() {
     a.download = "PRIVATE衣橱备份_" + new Date().toISOString().slice(0,10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    status.textContent = `备份完成！共导出 ${records.length} 件衣物和 ${packedOutfits.length} 套穿搭作品（含照片）。请妥善保存下载的 JSON 文件。`;
+    status.textContent = `备份完成！共导出 ${records.length} 件衣物、${packedOutfits.length} 套穿搭作品${modelProfile ? "及数字模特资料" : ""}（含照片）。请妥善保存下载的 JSON 文件。`;
   } catch (e) {
     console.error(e);
     status.textContent = "备份失败：" + (e.message || "请重试");
@@ -652,7 +692,9 @@ async function importBackupFile(file) {
       await saveOutfit(look);
       outfitCount++;
     }
-    status.textContent = `导入完成！成功恢复 ${count} 件衣物和 ${outfitCount} 套穿搭作品。`;
+    if (backup.modelProfile && typeof backup.modelProfile === "object") saveModelProfile(backup.modelProfile);
+    status.textContent = `导入完成！成功恢复 ${count} 件衣物和 ${outfitCount} 套穿搭作品${backup.modelProfile ? "及数字模特资料" : ""}。`;
+    renderModelProfile();
     await showWardrobe("全部衣物");
   } catch (e) {
     console.error(e);
@@ -786,6 +828,62 @@ $("savePortfolioBtn").addEventListener("click", async () => {
   $("portfolioStatus").textContent = "已保存到本机穿搭作品集。"; renderPortfolio();
 });
 
+// 数字模特基础档案：只保存在当前设备，并纳入备份文件
+const MODEL_PROFILE_KEY = "privateWardrobeModelProfile";
+function loadModelProfile() {
+  try { return JSON.parse(localStorage.getItem(MODEL_PROFILE_KEY) || "null"); }
+  catch (e) { return null; }
+}
+function saveModelProfile(profile) {
+  try { localStorage.setItem(MODEL_PROFILE_KEY, JSON.stringify(profile)); return true; }
+  catch (e) { return false; }
+}
+function renderModelProfile() {
+  const profile = loadModelProfile();
+  const fields = ["modelName","modelStyle","modelHeight","modelShoulder","modelChest","modelWaist","modelHip"];
+  if (!profile) {
+    fields.forEach(id => { const el = $(id); if (el) el.value = id === "modelStyle" ? "female" : ""; });
+    $("modelPreviewName").textContent = "我的专属模特";
+    $("modelAvatar").textContent = "✦";
+    $("modelStatus").textContent = "尚未创建数字模特档案。填写资料后点击保存即可。";
+    return;
+  }
+  fields.forEach(id => { const el = $(id); if (el) el.value = profile[id.replace("model","").toLowerCase()] ?? (id === "modelStyle" ? "female" : ""); });
+  $("modelPreviewName").textContent = profile.name || "我的专属模特";
+  $("modelAvatar").textContent = ({female:"♀",male:"♂",neutral:"◇",custom:"✦"})[profile.style] || "✦";
+  $("modelStatus").textContent = "已载入本机数字模特档案。修改后可再次保存。";
+}
+$("openModelBtn").addEventListener("click", () => { renderModelProfile(); showPage("modelPage"); });
+$("saveModelBtn").addEventListener("click", () => {
+  const numericFields = ["modelHeight","modelShoulder","modelChest","modelWaist","modelHip"];
+  for (const id of numericFields) {
+    const el = $(id); const value = el.value.trim();
+    if (value && (!Number.isFinite(Number(value)) || Number(value) <= 0)) {
+      $("modelStatus").textContent = "请检查身高和围度数据，必须填写大于 0 的数字。"; el.focus(); return;
+    }
+  }
+  const profile = {
+    name: $("modelName").value.trim() || "我的专属模特",
+    style: $("modelStyle").value,
+    height: $("modelHeight").value,
+    shoulder: $("modelShoulder").value,
+    chest: $("modelChest").value,
+    waist: $("modelWaist").value,
+    hip: $("modelHip").value,
+    updatedAt: new Date().toISOString()
+  };
+  if (!saveModelProfile(profile)) { $("modelStatus").textContent = "保存失败，请检查设备存储空间。"; return; }
+  $("modelPreviewName").textContent = profile.name;
+  $("modelAvatar").textContent = ({female:"♀",male:"♂",neutral:"◇",custom:"✦"})[profile.style] || "✦";
+  $("modelStatus").textContent = "保存成功！数字模特资料已保存在这台设备，并会包含在下次导出的备份中。";
+});
+$("clearModelBtn").addEventListener("click", () => {
+  if (!confirm("确定清空本机保存的数字模特资料吗？衣物和穿搭作品不会受影响。")) return;
+  try { localStorage.removeItem(MODEL_PROFILE_KEY); } catch (e) {}
+  renderModelProfile();
+  $("modelStatus").textContent = "数字模特资料已清空。衣物和穿搭作品没有变化。";
+});
+
 async function init() {
   applyTheme((() => { try { return localStorage.getItem(THEME_KEY) || "classic"; } catch(e) { return "classic"; } })());
   renderCategories();
@@ -793,6 +891,8 @@ async function init() {
     await openDatabase();
     const items = await getRecords();
     const looks = await getOutfits();
+    const modelProfile = loadModelProfile();
+    if (modelProfile) $("modelEntryPanel").querySelector("button").textContent = "✧ 编辑我的数字模特";
     $("authPanel").classList.add("hidden");
     $("emptyMessage").textContent = items.length ? "" : "这里还没有衣物，点击添加开始建立你的衣橱。";
     $("backupStatus").textContent = `本机已保存 ${items.length} 件衣物、${looks.length} 套穿搭作品。数据目前仅保存在这台设备，建议定期导出备份。`;
