@@ -156,6 +156,23 @@ body[data-theme="tech"] .model-list-card{background:#18212b;color:#edf0f5;border
 body[data-theme="tech"] .model-list-card.active{background:#293341;border-color:#aeb9c8}
 @media(max-width:380px){.model-list{grid-template-columns:1fr}}
 
+
+/* PRIVATE 穿搭日历 */
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.calendar-toolbar button{padding:9px 13px}
+.calendar-title{font:18px Georgia,serif;text-align:center;flex:1}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.calendar-weekday{font-size:10px;color:#999084;padding:7px 0}
+.calendar-day{position:relative;min-height:42px;padding:8px 2px;background:#faf9f5;color:#514b40;border:1px solid #eee9df;font-size:12px}
+.calendar-day.muted{opacity:.35}.calendar-day.selected{background:#292820;color:white}.calendar-day.has-look:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#b18c58;bottom:4px;left:calc(50% - 2px)}
+.calendar-day.selected.has-look:after{background:#fff}
+.calendar-schedule{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.calendar-entry{padding:12px;background:#faf9f5;border:1px solid #eae5db;margin-top:8px}
+.calendar-entry strong{font-size:13px}.calendar-entry small{display:block;color:#999084;font-size:11px;margin-top:5px}
+.calendar-entry .actions{margin-top:9px}.calendar-entry button{padding:8px;font-size:11px}
+body[data-theme="tech"] .calendar-day,body[data-theme="tech"] .calendar-entry{background:#18212b;color:#edf0f5;border-color:#435064}
+@media(max-width:380px){.calendar-day{min-height:36px;padding:6px 1px}.calendar-schedule{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -311,6 +328,23 @@ body[data-theme="tech"] .model-list-card.active{background:#293341;border-color:
       <div id="todayLook" class="look-preview"></div>
       <div id="todayStatus" class="status">点击上方按钮，生成今天的穿搭建议。</div>
       <button type="button" id="saveTodayBtn" class="secondary hidden">收藏这套建议</button>
+    </div>
+    <div class="panel outfit-section" id="calendarPanel">
+      <h3>穿搭日历</h3>
+      <p class="desc">把已保存的穿搭安排到日期，标记每日造型，随时回看。日程保存在本机，并包含在衣橱备份中。</p>
+      <div class="calendar-toolbar">
+        <button type="button" class="secondary" id="calendarPrev">‹</button>
+        <div class="calendar-title" id="calendarMonthLabel"></div>
+        <button type="button" class="secondary" id="calendarNext">›</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="status" id="calendarSelectedLabel"></div>
+      <label for="calendarOutfitSelect">选择已保存的穿搭</label>
+      <select id="calendarOutfitSelect"><option value="">请选择穿搭作品</option></select>
+      <div class="actions"><button type="button" id="calendarScheduleBtn">安排到所选日期</button></div>
+      <div id="calendarStatus" class="status">选择日期和穿搭，即可添加日程。</div>
+      <div class="section-title"><h3>当天安排</h3><span>DAILY LOOKS</span></div>
+      <div id="calendarDayEntries"></div>
     </div>
     <div class="panel outfit-section">
       <h3>穿搭作品集</h3>
@@ -797,6 +831,7 @@ function showOutfitStudio() {
   showPage("outfitPage");
   renderBuilderItems();
   renderPortfolio();
+  renderCalendar();
 }
 async function renderBuilderItems() {
   const host = $("builderItems");
@@ -850,6 +885,65 @@ async function renderPortfolio() {
   if (!looks.length) { host.innerHTML = '<div class="empty">作品集还是空的，保存一套组合或上传一张穿搭照片吧。</div>'; return; }
   looks.forEach(look => host.appendChild(makeLookCard(look,itemMap)));
 }
+
+// 穿搭日历：日程作为穿搭作品的扩展字段保存，沿用现有 IndexedDB 与备份机制
+let calendarCursor = new Date();
+calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), 1);
+let calendarSelectedDate = localDateKey(new Date());
+function localDateKey(date) {
+  const y=date.getFullYear(), m=String(date.getMonth()+1).padStart(2,"0"), d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+function dateFromKey(key) { const [y,m,d]=key.split("-").map(Number); return new Date(y,m-1,d); }
+function formatCalendarDate(key) { return dateFromKey(key).toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"}); }
+async function renderCalendar() {
+  const grid=$("calendarGrid"); if(!grid) return;
+  const looks=await getOutfits();
+  const scheduled=looks.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.scheduledDate||""));
+  const month=calendarCursor.getMonth(), year=calendarCursor.getFullYear();
+  $("calendarMonthLabel").textContent=`${year}年${month+1}月`;
+  grid.innerHTML="";
+  ["日","一","二","三","四","五","六"].forEach(day=>{const el=document.createElement("div");el.className="calendar-weekday";el.textContent=day;grid.appendChild(el);});
+  const first=new Date(year,month,1), start=first.getDay(), days=new Date(year,month+1,0).getDate();
+  const prevDays=new Date(year,month,0).getDate();
+  for(let i=0;i<42;i++){
+    let date, muted=false;
+    if(i<start){date=new Date(year,month-1,prevDays-start+i+1);muted=true;}
+    else if(i>=start+days){date=new Date(year,month+1,i-start-days+1);muted=true;}
+    else date=new Date(year,month,i-start+1);
+    const key=localDateKey(date), btn=document.createElement("button");
+    btn.type="button";btn.className="calendar-day"+(muted?" muted":"")+(key===calendarSelectedDate?" selected":"")+(scheduled.some(x=>x.scheduledDate===key)?" has-look":"");
+    btn.textContent=String(date.getDate());
+    btn.addEventListener("click",()=>{calendarSelectedDate=key;calendarCursor=new Date(date.getFullYear(),date.getMonth(),1);renderCalendar();});
+    grid.appendChild(btn);
+  }
+  $("calendarSelectedLabel").textContent=`当前选择：${formatCalendarDate(calendarSelectedDate)}`;
+  const select=$("calendarOutfitSelect"), prior=select.value;
+  select.innerHTML='<option value="">请选择穿搭作品</option>'+(looks.map(x=>`<option value="${escapeAttr(x.id)}">${escapeHtml(x.title||"未命名穿搭")}${x.modelName?" · "+escapeHtml(x.modelName):""}</option>`).join(""));
+  if(looks.some(x=>x.id===prior))select.value=prior;
+  const host=$("calendarDayEntries");host.innerHTML="";
+  const todays=scheduled.filter(x=>x.scheduledDate===calendarSelectedDate);
+  if(!todays.length){host.innerHTML='<div class="empty">这一天还没有安排穿搭。</div>';return;}
+  todays.forEach(look=>{
+    const card=document.createElement("div");card.className="calendar-entry";
+    const title=document.createElement("strong");title.textContent=look.title||"未命名穿搭";
+    const meta=document.createElement("small");meta.textContent=[look.modelName?`模特：${look.modelName}`:"",look.note||"",`${(look.itemIds||[]).length} 件单品`].filter(Boolean).join(" · ");
+    const actions=document.createElement("div");actions.className="actions";
+    const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="修改日期";edit.addEventListener("click",()=>{select.value=look.id;$("calendarStatus").textContent=`已选中「${look.title||"未命名穿搭"}」，选择新日期后点击安排即可修改。`;});
+    const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="移出日历";remove.addEventListener("click",async()=>{const fresh=(await getOutfits()).find(x=>x.id===look.id);if(!fresh)return;delete fresh.scheduledDate;await saveOutfit(fresh);$("calendarStatus").textContent="已从日历移除，穿搭作品本身仍保留。";renderCalendar();renderPortfolio();});
+    actions.append(edit,remove);card.append(title,meta,actions);host.appendChild(card);
+  });
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function escapeAttr(value){return escapeHtml(value);}
+$("calendarPrev").addEventListener("click",()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar();});
+$("calendarNext").addEventListener("click",()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar();});
+$("calendarScheduleBtn").addEventListener("click",async()=>{
+  const id=$("calendarOutfitSelect").value;if(!id){$("calendarStatus").textContent="请先选择一套已保存的穿搭。";return;}
+  const look=(await getOutfits()).find(x=>x.id===id);if(!look){$("calendarStatus").textContent="找不到这套穿搭，请刷新后重试。";return;}
+  look.scheduledDate=calendarSelectedDate;await saveOutfit(look);
+  $("calendarStatus").textContent=`已将「${look.title||"未命名穿搭"}」安排到 ${calendarSelectedDate}。`;renderCalendar();renderPortfolio();
+});
 $("openBuilderBtn").addEventListener("click", showOutfitStudio);
 $("openPortfolioBtn").addEventListener("click", showOutfitStudio);
 $("todayIdeaBtn").addEventListener("click", () => { showOutfitStudio(); generateTodayLook(); });
