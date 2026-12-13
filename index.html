@@ -173,16 +173,47 @@ body[data-theme="tech"] .model-list-card.active{background:#293341;border-color:
 body[data-theme="tech"] .calendar-day,body[data-theme="tech"] .calendar-entry{background:#18212b;color:#edf0f5;border-color:#435064}
 @media(max-width:380px){.calendar-day{min-height:36px;padding:6px 1px}.calendar-schedule{grid-template-columns:1fr}}
 
+
+/* PRIVATE DARK LUXURY — responsive editorial dashboard */
+:root{color-scheme:light}
+body[data-theme="darklux"]{--bg:#20211d;--surface:#292a25;--surface2:#30312b;--line:#41423a;--ink:#f1eee6;--muted:#aaa99d;--accent:#c7a99a;--sage:#b9c5ad;background:var(--bg);color:var(--ink);color-scheme:dark}
+body[data-theme="darklux"] header{background:rgba(32,33,29,.94);border-bottom:1px solid var(--line)}
+body[data-theme="darklux"] .logo{color:#f3eee6;letter-spacing:5px}
+body[data-theme="darklux"] .sub,body[data-theme="darklux"] .desc,body[data-theme="darklux"] label,body[data-theme="darklux"] .section-title span{color:var(--muted)}
+body[data-theme="darklux"] .hero,body[data-theme="darklux"] .dashboard-intro{background:linear-gradient(135deg,#30312b,#292a25);border:1px solid #45463e}
+body[data-theme="darklux"] .panel,body[data-theme="darklux"] .category,body[data-theme="darklux"] .saved-card,body[data-theme="darklux"] .look-card,body[data-theme="darklux"] .stat-card{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+body[data-theme="darklux"] input,body[data-theme="darklux"] select{background:#22231f;color:var(--ink);border-color:#4a4b43}
+body[data-theme="darklux"] button{background:var(--accent);color:#27231f;border-radius:12px;font-weight:600}
+body[data-theme="darklux"] button.secondary,body[data-theme="darklux"] .outline-button{background:transparent;color:var(--ink);border:1px solid #55564d}
+body[data-theme="darklux"] .sage-button{background:var(--sage);color:#22271f}
+body[data-theme="darklux"] .bottom{background:#252620;border-color:var(--line)}
+body[data-theme="darklux"] .bottom div{color:#aaa99d}
+body[data-theme="darklux"] .bottom .active{color:#f1eee6}
+body[data-theme="darklux"] .pick-item,body[data-theme="darklux"] .calendar-day,body[data-theme="darklux"] .calendar-entry{background:#24251f;color:var(--ink);border-color:var(--line)}
+body[data-theme="darklux"] .model-look-preview-wrap{background:#292a25;border-color:var(--line)}
+body[data-theme="darklux"] .model-look-item{background:#30312b;border-color:var(--line)}
+body[data-theme="darklux"] .model-look-item small,body[data-theme="darklux"] .model-look-preview-heading span{color:var(--muted)}
+.site-header{padding:17px max(22px,calc((100vw - 1180px)/2));display:flex;gap:24px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.brand-lockup{display:flex;align-items:center;gap:12px;flex-shrink:0}.brand-lockup .avatar{width:38px;height:38px;background:#c7a99a;color:#29231f;font-weight:700}.top-nav{display:flex;align-items:center;gap:5px;padding:5px;border:1px solid var(--line,#eae5db);border-radius:14px}.top-nav button{padding:9px 13px;background:transparent;color:inherit;border-radius:10px;white-space:nowrap}.top-nav button.active{background:#c7a99a;color:#28231f}.header-add{white-space:nowrap}
+main{max-width:1180px;padding:22px 22px 110px}.dashboard-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:18px}.dashboard-intro{padding:36px;border-radius:22px;min-height:325px;display:flex;flex-direction:column;justify-content:center}.eyebrow{font-size:10px;letter-spacing:3px;color:#c7a99a;font-weight:700}.dashboard-intro h1{font:600 clamp(32px,4vw,48px)/1.12 Arial,"Microsoft YaHei",sans-serif;letter-spacing:-1px;margin:18px 0 12px}.dashboard-intro .desc{max-width:580px;font-size:14px}.dashboard-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.dashboard-actions button{min-width:125px}.dashboard-side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat-card{position:relative;padding:20px;border-radius:18px;min-height:150px;overflow:hidden}.stat-card span,.stat-card small{display:block;color:var(--muted,#999084);font-size:12px}.stat-card strong{display:block;font-size:34px;margin:10px 0 3px}.stat-card b{position:absolute;right:18px;top:16px;font-size:20px;color:#c7a99a}.stat-style{grid-column:1/-1;min-height:115px}.stat-style strong{font-size:27px;margin:6px 0 1px}.dashboard-lower{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:20px}.dashboard-block{min-width:0}.dashboard-block .section-title{margin:8px 0 13px}.dashboard-block .category{border-radius:15px;min-height:100px;padding:14px}.dashboard-block .category .emoji{font-size:22px}.dashboard-block .category strong{margin-top:7px}.quick-link{width:100%;display:grid;grid-template-columns:38px 1fr auto;align-items:center;text-align:left;gap:0 10px;padding:13px 14px;margin-bottom:9px;border:1px solid var(--line,#eae5db);border-radius:14px;background:var(--surface,#fffefa);color:inherit}.quick-link span{grid-row:span 2;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#c7a99a;color:#29231f;font-size:17px}.quick-link b{font-size:13px}.quick-link small{font-size:10px;color:var(--muted,#999084);margin-top:4px}.quick-link i{grid-column:3;grid-row:1/3;font-style:normal;font-size:18px;color:#c7a99a}.dashboard-feed{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.feed-panel{margin:0;border-radius:18px}.feed-panel .section-title{margin:0 0 14px}.text-link{padding:4px;background:transparent!important;color:#c7a99a!important;font-size:11px}.mini-feed{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mini-card{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;border-radius:12px;background:var(--surface2,#f7f4ee);border:1px solid var(--line,#eae5db)}.mini-card img{width:56px;height:56px;object-fit:contain;background:#f0eadd;border-radius:9px;flex-shrink:0}.mini-card b{font-size:11px;display:block;overflow-wrap:anywhere}.mini-card small{font-size:10px;color:var(--muted,#999084)}.dashboard-bottom-panels{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.dashboard-bottom-panels .panel{margin:0;border-radius:18px}.dashboard-bottom-panels .section-title{margin:22px 0 12px}
+@media(max-width:760px){.site-header{padding:13px 16px}.top-nav{display:none}.header-add{padding:10px 12px;font-size:11px}.brand-lockup .sub{letter-spacing:1.5px}.dashboard-top{grid-template-columns:1fr}.dashboard-intro{padding:25px;min-height:0}.dashboard-intro h1{font-size:34px}.dashboard-side{grid-template-columns:1fr 1fr}.dashboard-lower{grid-template-columns:1fr}.dashboard-feed{grid-template-columns:1fr}.dashboard-bottom-panels{grid-template-columns:1fr}main{padding:14px 14px 100px}}
+@media(min-width:761px){.bottom{display:none}.dashboard-page{padding-top:6px}.section-title h3{font-size:16px}}
+@media(max-width:430px){.dashboard-actions button{flex:1;min-width:0;padding:12px 9px;font-size:11px}.mini-feed{grid-template-columns:1fr}.stat-card{min-height:125px;padding:15px}.stat-card strong{font-size:29px}.stat-style{min-height:100px}.dashboard-intro h1{font-size:30px}}
+
 </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <div class="logo">PRIVATE</div>
-    <div class="sub">YOUR PERSONAL WARDROBE</div>
-  </div>
-  <div class="avatar">P</div>
+<header class="site-header">
+  <div class="brand-lockup"><div class="avatar">P</div><div><div class="logo">PRIVATE</div><div class="sub">YOUR PERSONAL WARDROBE</div></div></div>
+  <nav class="top-nav" aria-label="主导航">
+    <button type="button" class="active" data-page="homePage">⌂ 首页</button>
+    <button type="button" data-page="wardrobePage">▦ 衣橱</button>
+    <button type="button" data-page="outfitPage">✧ 穿搭</button>
+    <button type="button" data-page="modelPage">◉ 数字模特</button>
+    <button type="button" data-page="settingsPanel">⚙ 设置</button>
+  </nav>
+  <button class="header-add" type="button" id="headerAddBtn">＋ 添加衣物</button>
 </header>
 
 <main>
@@ -201,56 +232,46 @@ body[data-theme="tech"] .calendar-day,body[data-theme="tech"] .calendar-entry{ba
     <button id="signOutBtn" type="button" class="secondary hidden">退出登录</button>
   </section>
 
-  <section id="homePage">
-    <div class="welcome">
-      <small>WELCOME TO YOUR PRIVATE SPACE</small>
-      <h1>Your Style,<br>Your Story.</h1>
-      <div class="desc">整理每一件心爱单品，记录属于你的风格。</div>
-    </div>
-    <div class="hero">
-      <small>PRIVATE WARDROBE</small>
-      <h2>Your Closet.<br>Your World.</h2>
-      <p class="desc">一个专属于你的数字衣橱。</p>
-    </div>
-    <div class="section-title">
-      <h3>我的衣橱</h3><span>MY COLLECTION</span>
-    </div>
-    <div class="grid" id="categoryGrid"></div>
-    <section class="panel" id="studioPanel">
-      <h3>穿搭工作室</h3>
-      <p class="desc">用自己的衣物组合造型，获取每日灵感，并收藏喜欢的穿搭。</p>
-      <div class="studio-actions">
-        <button type="button" id="openBuilderBtn">✦ 组合穿搭</button>
-        <button type="button" id="todayIdeaBtn" class="secondary">☀ 今日穿搭灵感</button>
-        <button type="button" id="openPortfolioBtn" class="secondary">♡ 穿搭作品集</button>
+  <section id="homePage" class="dashboard-page">
+    <div class="dashboard-top">
+      <div class="dashboard-intro">
+        <div class="eyebrow">YOUR STYLE · YOUR STORY</div>
+        <h1>把衣橱变成<br>每天都想打开的小空间</h1>
+        <p class="desc">上传衣物照片，记录颜色、季节和风格；在画布上自由搭配，也可以让系统帮你随机生成一套今天的灵感。</p>
+        <div class="dashboard-actions">
+          <button type="button" id="dashManageBtn">☁ 管理衣物</button>
+          <button type="button" class="sage-button" id="dashCreateBtn">▱ 创建穿搭</button>
+          <button type="button" class="outline-button" id="dashRandomBtn">⤨ 随机搭配</button>
+        </div>
       </div>
-    </section>
-    <section class="panel" id="modelEntryPanel">
-      <h3>专属数字模特</h3>
-      <p class="desc">建立你的数字模特基础档案，为后续虚拟试衣做准备。</p>
-      <button type="button" id="openModelBtn">✧ 创建我的数字模特</button>
-    </section>
-    <section class="panel" id="settingsPanel">
-      <h3>衣橱设置</h3>
-      <label for="themeSelect">选择主题</label>
-      <select id="themeSelect">
-        <option value="classic">高级轻奢 · 米白</option>
-        <option value="minimal">极简现代 · 黑白灰</option>
-        <option value="pink">梦幻少女 · 奶油粉</option>
-        <option value="tech">未来科技 · 深色</option>
-        <option value="nature">自然治愈 · 原木绿</option>
-      </select>
-      <div class="section-title"><h3>数据备份与恢复</h3><span>YOUR DATA</span></div>
-      <p class="desc">衣物资料和照片目前保存在这台设备。建议定期导出备份，并把备份文件保存到安全位置。</p>
-      <div class="settings-grid">
-        <button id="exportBackupBtn" type="button">导出衣橱备份</button>
-        <button id="importBackupBtn" type="button" class="secondary">导入备份文件</button>
+      <div class="dashboard-side">
+        <div class="stat-card"><span>衣物数量</span><strong id="dashItemCount">0</strong><small>件珍藏单品</small><b>♧</b></div>
+        <div class="stat-card"><span>保存穿搭</span><strong id="dashLookCount">0</strong><small>套专属造型</small><b>▣</b></div>
+        <div class="stat-card stat-style"><span>数字模特</span><strong id="dashModelCount">0</strong><small>个形象档案</small><b>✧</b></div>
       </div>
-      <input id="backupFile" type="file" accept="application/json,.json">
-      <div id="backupStatus" class="status">本机衣物数据将在页面启动后读取。</div>
-    </section>
+    </div>
+    <div class="dashboard-lower">
+      <section class="dashboard-block">
+        <div class="section-title"><h3>我的衣橱</h3><span>MY COLLECTION</span></div>
+        <div class="grid" id="categoryGrid"></div>
+      </section>
+      <section class="dashboard-block dashboard-quick">
+        <div class="section-title"><h3>快捷空间</h3><span>QUICK ACCESS</span></div>
+        <button type="button" class="quick-link" id="openBuilderBtn"><span>✧</span><b>穿搭工作室</b><small>组合单品，创造每日造型</small><i>→</i></button>
+        <button type="button" class="quick-link" id="todayIdeaBtn"><span>☼</span><b>今日穿搭灵感</b><small>从你的衣橱随机获取灵感</small><i>→</i></button>
+        <button type="button" class="quick-link" id="openPortfolioBtn"><span>♡</span><b>穿搭作品集</b><small>收藏你的风格时刻</small><i>→</i></button>
+        <button type="button" class="quick-link" id="openCalendarBtn"><span>▦</span><b>穿搭日历</b><small>提前安排每日造型</small><i>→</i></button>
+      </section>
+    </div>
+    <div class="dashboard-feed">
+      <section class="panel feed-panel"><div class="section-title"><h3>最近添加</h3><button type="button" class="text-link" id="viewAllItemsBtn">查看全部 →</button></div><div id="recentItems" class="mini-feed"><div class="empty">衣橱内容将在这里显示。</div></div></section>
+      <section class="panel feed-panel"><div class="section-title"><h3>穿搭收藏</h3><button type="button" class="text-link" id="viewAllLooksBtn">查看全部 →</button></div><div id="recentLooks" class="mini-feed"><div class="empty">保存的穿搭将在这里显示。</div></div></section>
+    </div>
+    <div class="dashboard-bottom-panels">
+      <section class="panel" id="modelEntryPanel"><h3>专属数字模特</h3><p class="desc">建立你的数字模特基础档案，为后续虚拟试衣做准备。</p><button type="button" id="openModelBtn">✧ 创建我的数字模特</button></section>
+      <section class="panel" id="settingsPanel"><h3>衣橱设置</h3><label for="themeSelect">选择主题</label><select id="themeSelect"><option value="darklux">PRIVATE · DARK LUXURY</option><option value="classic">高级轻奢 · 米白</option><option value="minimal">极简现代 · 黑白灰</option><option value="pink">梦幻少女 · 奶油粉</option><option value="tech">未来科技 · 深色</option><option value="nature">自然治愈 · 原木绿</option></select><div class="section-title"><h3>数据备份与恢复</h3><span>YOUR DATA</span></div><p class="desc">衣物资料和照片目前保存在这台设备。建议定期导出备份，并把备份文件保存到安全位置。</p><div class="settings-grid"><button id="exportBackupBtn" type="button">导出衣橱备份</button><button id="importBackupBtn" type="button" class="secondary">导入备份文件</button></div><input id="backupFile" type="file" accept="application/json,.json"><div id="backupStatus" class="status">本机衣物数据将在页面启动后读取。</div></section>
+    </div>
   </section>
-
   <section id="addPage" class="hidden">
     <div class="section-title">
       <h3>添加衣物</h3><span>NEW ITEM</span>
@@ -431,7 +452,7 @@ body[data-theme="tech"] .calendar-day,body[data-theme="tech"] .calendar-entry{ba
   <div data-page="wardrobePage"><b>▦</b>衣橱</div>
   <div data-page="addPage"><b>＋</b>添加</div>
   <div data-page="outfitPage"><b>✧</b>穿搭</div>
-  <div data-page="homePage"><b>○</b>我的</div>
+  <div data-page="modelPage"><b>◉</b>模特</div>
 </nav>
 
 <script>
@@ -470,7 +491,7 @@ function saveRecord(record) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction("items", "readwrite");
     tx.objectStore("items").put(record);
-    tx.oncomplete = resolve;
+    tx.oncomplete = () => { resolve(); if(typeof renderHomeDashboard === "function" && db) renderHomeDashboard(); };
     tx.onerror = () => reject(tx.error);
   });
 }
@@ -494,7 +515,7 @@ function saveOutfit(record) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction("outfits", "readwrite");
     tx.objectStore("outfits").put(record);
-    tx.oncomplete = resolve;
+    tx.oncomplete = () => { resolve(); if(typeof renderHomeDashboard === "function" && db) renderHomeDashboard(); };
     tx.onerror = () => reject(tx.error);
   });
 }
@@ -519,7 +540,7 @@ function showPage(pageId) {
   ["homePage","addPage","wardrobePage","outfitPage","modelPage"].forEach(id =>
     $(id).classList.toggle("hidden", id !== pageId)
   );
-  document.querySelectorAll(".bottom div").forEach(el =>
+  document.querySelectorAll(".bottom div,.top-nav button").forEach(el =>
     el.classList.toggle("active", el.dataset.page === pageId)
   );
 }
@@ -693,23 +714,18 @@ async function showWardrobe(category) {
     del.addEventListener("click", async () => {
       if (!confirm("确定从本机衣橱删除这件衣物吗？")) return;
       del.disabled = true;
-      try { await deleteRecord(item.id); await showWardrobe(category); }
+      try { await deleteRecord(item.id); await renderHomeDashboard(); await showWardrobe(category); }
       catch(e) { alert("删除失败："+(e.message || "请重试")); del.disabled = false; }
     });
     card.append(img,name,info,edit,del); $("savedGrid").appendChild(card);
   }
 }
 $("wardrobeSearch").addEventListener("input", () => showWardrobe(activeCategory));
-document.querySelectorAll(".bottom div").forEach(el => el.addEventListener("click", () => {
-  if (el.dataset.page === "wardrobePage") showWardrobe("全部衣物");
-  else if (el.dataset.page === "addPage") { resetForm(); showPage("addPage"); }
-  else if (el.dataset.page === "outfitPage") showOutfitStudio();
-  else showPage(el.dataset.page);
-}));
+
 // 主题设置：只保存在当前设备，不影响衣物资料
 const THEME_KEY = "privateWardrobeTheme";
 function applyTheme(theme) {
-  const allowed = ["classic", "minimal", "pink", "tech", "nature"];
+  const allowed = ["darklux", "classic", "minimal", "pink", "tech", "nature"];
   const selected = allowed.includes(theme) ? theme : "classic";
   document.body.dataset.theme = selected;
   const selector = $("themeSelect");
@@ -1357,6 +1373,7 @@ $("saveModelBtn").addEventListener("click", () => {
   renderModelList(); fillModelForm(profile);
   $("modelStatus").textContent = `保存成功！「${profile.name}」已保存。当前共有 ${profiles.length} 位数字模特，资料会包含在下次导出的备份中。`;
   renderModelLookBuilder();
+  renderHomeDashboard();
   $("modelEntryPanel").querySelector("button").textContent = `✧ 管理我的 ${profiles.length} 位数字模特`;
 });
 $("clearModelBtn").addEventListener("click", () => {
@@ -1368,17 +1385,53 @@ $("clearModelBtn").addEventListener("click", () => {
   activeModelId = remaining[0]?.id || null; creatingNewModel = false; setActiveModelId(activeModelId);
   renderModelProfile();
   renderModelLookBuilder();
+  renderHomeDashboard();
   $("modelStatus").textContent = `已删除该模特。还剩 ${remaining.length} 位。`;
 });
 
+async function renderHomeDashboard() {
+  try {
+    const [items, looks] = await Promise.all([getRecords(), getOutfits()]);
+    const profiles = loadModelProfiles();
+    $("dashItemCount").textContent = items.length;
+    $("dashLookCount").textContent = looks.length;
+    $("dashModelCount").textContent = profiles.length;
+    const recentItems = items.slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).slice(0,4);
+    const itemHost=$("recentItems"); itemHost.innerHTML="";
+    if(!recentItems.length) itemHost.innerHTML='<div class="empty">还没有单品，添加第一件心爱衣物吧。</div>';
+    for(const item of recentItems){const card=document.createElement("div");card.className="mini-card";const img=document.createElement("img");if(item.image)img.src=URL.createObjectURL(item.image);img.alt=item.name||"衣物";const info=document.createElement("div");const name=document.createElement("b");name.textContent=item.name||"未命名单品";const meta=document.createElement("small");meta.textContent=item.category||"衣物";info.append(name,meta);card.append(img,info);itemHost.append(card);}
+    const recentLooks=looks.slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).slice(0,4);
+    const lookHost=$("recentLooks");lookHost.innerHTML="";
+    if(!recentLooks.length) lookHost.innerHTML='<div class="empty">保存一套穿搭后，就会出现在这里。</div>';
+    for(const look of recentLooks){const card=document.createElement("div");card.className="mini-card";const img=document.createElement("img");img.alt=look.title||"穿搭";if(look.photo)img.src=URL.createObjectURL(look.photo);else{const first=items.find(x=>(look.itemIds||[]).includes(x.id));if(first?.image)img.src=URL.createObjectURL(first.image);}const info=document.createElement("div");const name=document.createElement("b");name.textContent=look.title||"未命名穿搭";const meta=document.createElement("small");meta.textContent=look.type==="modelLook"?"数字模特搭配":"穿搭收藏";info.append(name,meta);card.append(img,info);lookHost.append(card);}
+  } catch(e){console.warn("首页数据更新失败",e);}
+}
+$("headerAddBtn").addEventListener("click",()=>{resetForm();showPage("addPage");});
+$("dashManageBtn").addEventListener("click",()=>showWardrobe("全部衣物"));
+$("dashCreateBtn").addEventListener("click",()=>showOutfitStudio());
+$("dashRandomBtn").addEventListener("click",()=>showOutfitStudio(true));
+$("viewAllItemsBtn").addEventListener("click",()=>showWardrobe("全部衣物"));
+$("viewAllLooksBtn").addEventListener("click",()=>showOutfitStudio());
+$("openCalendarBtn").addEventListener("click",()=>{showOutfitStudio();setTimeout(()=>$("calendarPanel").scrollIntoView({behavior:"smooth",block:"start"}),80);});
+// top navigation and mobile navigation share the same page routing
+ document.querySelectorAll(".top-nav button,.bottom div").forEach(el=>el.addEventListener("click",()=>{
+   const page=el.dataset.page;
+   if(page==="wardrobePage")showWardrobe("全部衣物");
+   else if(page==="addPage"){resetForm();showPage("addPage");}
+   else if(page==="outfitPage")showOutfitStudio();
+   else if(page==="settingsPanel"){showPage("homePage");setTimeout(()=>$("settingsPanel").scrollIntoView({behavior:"smooth",block:"start"}),60);}
+   else if(page)showPage(page);
+ }));
+
 async function init() {
-  applyTheme((() => { try { return localStorage.getItem(THEME_KEY) || "classic"; } catch(e) { return "classic"; } })());
+  applyTheme((() => { try { return localStorage.getItem(THEME_KEY) || "darklux"; } catch(e) { return "classic"; } })());
   renderCategories();
   try {
     await openDatabase();
     const items = await getRecords();
     const looks = await getOutfits();
     const modelProfiles = loadModelProfiles();
+    await renderHomeDashboard();
     let savedActiveId = null;
     try { savedActiveId = localStorage.getItem(ACTIVE_MODEL_KEY); } catch(e) {}
     activeModelId = modelProfiles.some(x => x.id === savedActiveId) ? savedActiveId : (modelProfiles[0]?.id || null);
