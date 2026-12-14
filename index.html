@@ -472,7 +472,12 @@ main{max-width:1180px;padding:22px 22px 110px}.dashboard-top{display:grid;grid-t
           </select>
         </div>
       </div>
-      <p class="model-look-tip">姿势与场景目前作为穿搭方案的风格备注保存，不会改变当前 Genlook AI 真实试穿结果，也不会额外消耗试穿额度。</p>
+      <div class="model-style-control" style="margin-top:12px">
+        <label for="modelStylePhotoInput">为当前姿势＋场景上传参考模特照片（可选）</label>
+        <input id="modelStylePhotoInput" type="file" accept="image/*">
+        <div id="modelStylePhotoStatus" class="model-look-tip">上传一张符合所选姿势和场景的模特照片。AI 试穿时会优先使用这张照片；未上传则使用模特主照片。</div>
+        <img id="modelStylePhotoPreview" class="hidden" alt="姿势场景参考照片" style="display:block;max-width:150px;max-height:180px;object-fit:contain;border-radius:8px;margin-top:8px">
+      </div>
       <label for="modelLookTitle">搭配名称</label>
       <input id="modelLookTitle" maxlength="40" placeholder="例如：周末简约休闲风">
       <div class="actions"><button type="button" id="saveModelLookBtn">保存这套模特搭配</button></div>
@@ -1401,7 +1406,9 @@ $("aiTryOnBtn").addEventListener("click", async () => {
   resultHost.innerHTML = "";
   try {
     const form = new FormData();
-    form.append("personPhoto", await modelDataUrlToBlob(profile.photoData), "person.jpg");
+    const stylePhoto = getModelStylePhoto(profile);
+    const chosenPersonPhoto = stylePhoto || profile.photoData;
+    form.append("personPhoto", await modelDataUrlToBlob(chosenPersonPhoto), "person.jpg");
     form.append("garmentPhoto", selected[0].image, "garment.jpg");
     form.append("garmentName", selected[0].name || "衣橱单品");
     form.append("description", `${selected[0].category || "服装"}：${selected[0].name || "衣橱单品"}`);
@@ -1464,8 +1471,52 @@ function persistModelStylePrefs() {
   prefs[profile.id] = { pose: $("modelPoseSelect").value, scene: $("modelSceneSelect").value };
   try { localStorage.setItem(MODEL_STYLE_PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
 }
-$("modelPoseSelect").addEventListener("change", persistModelStylePrefs);
-$("modelSceneSelect").addEventListener("change", persistModelStylePrefs);
+$("modelPoseSelect").addEventListener("change", () => { persistModelStylePrefs(); renderModelStylePhoto(); });
+$("modelSceneSelect").addEventListener("change", () => { persistModelStylePrefs(); renderModelStylePhoto(); });
+
+const MODEL_STYLE_PHOTOS_KEY = "privateWardrobeModelStylePhotos";
+function modelStylePhotoKey(profile) {
+  return `${profile.id}_${$("modelPoseSelect").value}_${$("modelSceneSelect").value}`;
+}
+function readModelStylePhotos() {
+  try { return JSON.parse(localStorage.getItem(MODEL_STYLE_PHOTOS_KEY) || "{}"); }
+  catch (e) { return {}; }
+}
+function getModelStylePhoto(profile) {
+  if (!profile) return null;
+  return readModelStylePhotos()[modelStylePhotoKey(profile)] || null;
+}
+function renderModelStylePhoto() {
+  const profile = creatingNewModel ? null : getActiveModelProfile();
+  const photo = getModelStylePhoto(profile);
+  const preview = $("modelStylePhotoPreview");
+  const status = $("modelStylePhotoStatus");
+  if (photo) {
+    preview.src = photo;
+    preview.classList.remove("hidden");
+    status.textContent = "已设置当前组合的参考照片；AI 试穿将优先使用它。";
+  } else {
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+    status.textContent = "当前组合尚无参考照片；AI 试穿将使用模特主照片。";
+  }
+}
+$("modelStylePhotoInput").addEventListener("change", async event => {
+  const file = event.target.files && event.target.files[0];
+  const profile = creatingNewModel ? null : getActiveModelProfile();
+  if (!profile) { $("modelStylePhotoStatus").textContent = "请先保存数字模特资料。"; event.target.value = ""; return; }
+  if (!file) return;
+  try {
+    const dataUrl = await compressModelPhoto(file);
+    const photos = readModelStylePhotos();
+    photos[modelStylePhotoKey(profile)] = dataUrl;
+    localStorage.setItem(MODEL_STYLE_PHOTOS_KEY, JSON.stringify(photos));
+    renderModelStylePhoto();
+  } catch (error) {
+    $("modelStylePhotoStatus").textContent = error.message || "照片处理失败，请重试。";
+  }
+  event.target.value = "";
+});
 
 $("saveModelLookBtn").addEventListener("click", async () => {
   const profile = creatingNewModel ? null : getActiveModelProfile();
@@ -1507,7 +1558,7 @@ function startNewModel() {
   $("modelStatus").textContent = "正在创建新模特。填写资料后点击保存，即可加入模特列表。";
   $("modelName").focus();
 }
-$("openModelBtn").addEventListener("click", () => { renderModelProfile(); showPage("modelPage"); loadModelStylePrefs(); renderModelLookBuilder(); });
+$("openModelBtn").addEventListener("click", () => { renderModelProfile(); showPage("modelPage"); loadModelStylePrefs(); renderModelLookBuilder(); renderModelStylePhoto(); });
 $("newModelBtn").addEventListener("click", startNewModel);
 
 $("chooseModelPhotoBtn").addEventListener("click", () => $("modelPhotoInput").click());
