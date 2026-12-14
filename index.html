@@ -123,6 +123,14 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
 .model-look-item img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f0eadd}
 .model-look-item small{display:block;font-size:10px;line-height:1.4;margin-top:5px;overflow-wrap:anywhere}
 .model-look-tip{font-size:11px;line-height:1.7;color:#958b7c;margin:10px 0 0}
+.ai-tryon-actions{margin-top:14px}
+.ai-tryon-actions button{width:100%;min-height:48px}
+.ai-tryon-result{margin-top:14px;padding:12px;background:rgba(255,255,255,.72);border:1px solid rgba(150,135,112,.2)}
+.ai-tryon-result img{display:block;width:100%;max-height:620px;object-fit:contain;background:#f0eadd}
+.ai-tryon-result small{display:block;color:#8e877b;font-size:11px;line-height:1.6;margin-top:8px}
+body[data-theme="tech"] .ai-tryon-result{background:#293746;border-color:#435064}
+body[data-theme="darklux"] .ai-tryon-result{background:#30312b;border-color:var(--line)}
+
 body[data-theme="tech"] .model-look-preview-wrap{background:#202b37;border-color:#435064}
 body[data-theme="tech"] .model-look-item{background:#293746;border-color:#435064}
 body[data-theme="tech"] .model-look-item small,body[data-theme="tech"] .model-look-preview-heading span{color:#b7c2ce}
@@ -441,7 +449,9 @@ main{max-width:1180px;padding:22px 22px 110px}.dashboard-top{display:grid;grid-t
       <input id="modelLookTitle" maxlength="40" placeholder="例如：周末简约休闲风">
       <div class="actions"><button type="button" id="saveModelLookBtn">保存这套模特搭配</button></div>
       <div id="modelLookStatus" class="status">选择单品后即可预览搭配方案。</div>
-      <p class="model-look-tip">说明：当前版本是模特照片与单品图片的搭配展示板，不会把衣服真实合成到人物身上，也不是 AI 虚拟试穿。</p>
+      <div class="ai-tryon-actions"><button type="button" id="aiTryOnBtn">✧ AI 真实试穿（每次选择一件衣物）</button></div>
+      <div id="aiTryOnResult" class="ai-tryon-result hidden"></div>
+      <p class="model-look-tip">AI 试穿会将模特照片和所选衣物照片发送至 AI 服务处理。每次请选择一件衣物；生成可能需要几十秒，并会消耗 Genlook 试穿额度。</p>
     </div>
   </section>
 
@@ -1284,6 +1294,114 @@ function updateModelLookPreview() {
     ? `已选择 ${selected.length} 件单品，可以保存这套搭配。`
     : "请从衣橱中勾选想搭配的单品。";
 }
+
+
+// PRIVATE 衣橱 AI 真实试穿
+const PRIVATE_WARDROBE_AI_URL = "https://small-morning-910b.zzy20080609.workers.dev";
+
+function modelDataUrlToBlob(dataUrl) {
+  return fetch(dataUrl).then(response => {
+    if (!response.ok) throw new Error("读取模特照片失败。");
+    return response.blob();
+  });
+}
+function findTryOnImageUrl(data, depth = 0) {
+  if (!data || depth > 6) return "";
+  if (typeof data === "string") return /^https?:\/\//i.test(data) ? data : "";
+  if (Array.isArray(data)) {
+    for (const value of data) {
+      const found = findTryOnImageUrl(value, depth + 1);
+      if (found) return found;
+    }
+    return "";
+  }
+  if (typeof data !== "object") return "";
+  for (const key of ["resultImageUrl","imageUrl","result_url","outputUrl","output_url","url"]) {
+    if (typeof data[key] === "string" && /^https?:\/\//i.test(data[key])) return data[key];
+  }
+  for (const key of ["result","output","images","results","generation","data"]) {
+    if (data[key]) {
+      const found = findTryOnImageUrl(data[key], depth + 1);
+      if (found) return found;
+    }
+  }
+  return "";
+}
+async function readTryOnResponse(response) {
+  const raw = await response.text();
+  let data;
+  try { data = raw ? JSON.parse(raw) : {}; }
+  catch (_) { throw new Error("AI 服务返回内容异常，请检查 Worker 是否部署成功。"); }
+  if (!response.ok || data.success === false || data.error) {
+    throw new Error(data.error || data.message || `AI 服务请求失败（${response.status}）。`);
+  }
+  return data;
+}
+async function waitForTryOnResult(generationId, statusNode) {
+  for (let i = 0; i < 30; i++) {
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    statusNode.textContent = `AI 正在生成试穿效果……约已等待 ${(i + 1) * 3} 秒`;
+    const response = await fetch(`${PRIVATE_WARDROBE_AI_URL}/status?generationId=${encodeURIComponent(generationId)}`);
+    const data = await readTryOnResponse(response);
+    const imageUrl = findTryOnImageUrl(data);
+    if (imageUrl) return imageUrl;
+    const state = String(data.status || data.state || data.generation?.status || "").toUpperCase();
+    if (["FAILED","ERROR","CANCELLED"].includes(state)) {
+      throw new Error(data.message || data.error || "AI 试穿生成失败，请换一张照片重试。");
+    }
+  }
+  throw new Error("等待时间较长，暂未取得图片。请稍后再试。");
+}
+
+$("aiTryOnBtn").addEventListener("click", async () => {
+  const button = $("aiTryOnBtn");
+  const statusNode = $("modelLookStatus");
+  const resultHost = $("aiTryOnResult");
+  const profile = creatingNewModel ? null : getActiveModelProfile();
+  const ids = [...document.querySelectorAll(".model-look-check:checked")].map(el => el.value);
+  const selected = ids.map(id => modelLookItemsCache.find(item => item.id === id)).filter(Boolean);
+
+  if (!profile) { statusNode.textContent = "请先创建并保存数字模特。"; return; }
+  if (!profile.photoData) { statusNode.textContent = "请先为数字模特上传照片并保存。"; return; }
+  if (selected.length !== 1) { statusNode.textContent = "请只勾选一件衣物，再进行 AI 真实试穿。"; return; }
+  if (!selected[0].image) { statusNode.textContent = "这件衣物没有可用图片，请重新上传图片。"; return; }
+
+  button.disabled = true;
+  button.textContent = "正在连接 AI…";
+  resultHost.classList.add("hidden");
+  resultHost.innerHTML = "";
+  try {
+    const form = new FormData();
+    form.append("personPhoto", await modelDataUrlToBlob(profile.photoData), "person.jpg");
+    form.append("garmentPhoto", selected[0].image, "garment.jpg");
+    form.append("garmentName", selected[0].name || "衣橱单品");
+    form.append("description", `${selected[0].category || "服装"}：${selected[0].name || "衣橱单品"}`);
+
+    statusNode.textContent = "正在上传照片并提交 AI 试穿，请稍候…";
+    const response = await fetch(`${PRIVATE_WARDROBE_AI_URL}/try-on`, { method: "POST", body: form });
+    const data = await readTryOnResponse(response);
+    let imageUrl = findTryOnImageUrl(data);
+    const generationId = data.generationId || data.generation_id || data.id;
+    if (!imageUrl && generationId) imageUrl = await waitForTryOnResult(generationId, statusNode);
+    if (!imageUrl) throw new Error(data.message || "服务已响应，但没有返回试穿图片。请检查 Worker 的接口返回。");
+
+    const image = document.createElement("img");
+    image.src = imageUrl;
+    image.alt = "AI 真实试穿结果";
+    image.onload = () => { statusNode.textContent = "AI 试穿完成！"; };
+    image.onerror = () => { statusNode.textContent = "试穿已生成，但图片暂时无法加载，请稍后重试。"; };
+    const caption = document.createElement("small");
+    caption.textContent = "AI 生成效果仅供穿搭参考，实际颜色和版型可能存在差异。";
+    resultHost.append(image, caption);
+    resultHost.classList.remove("hidden");
+    statusNode.textContent = "试穿结果已生成，正在显示图片…";
+  } catch (error) {
+    statusNode.textContent = error.message || "AI 试穿失败，请稍后重试。";
+  } finally {
+    button.disabled = false;
+    button.textContent = "✧ AI 真实试穿（每次选择一件衣物）";
+  }
+});
 
 $("saveModelLookBtn").addEventListener("click", async () => {
   const profile = creatingNewModel ? null : getActiveModelProfile();
