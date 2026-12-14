@@ -111,6 +111,13 @@ body[data-theme="nature"] .bottom{background:#fbfcf8;border-color:#dce5d7}
 @media(max-width:380px){.item-picker{grid-template-columns:1fr}.studio-actions{grid-template-columns:1fr 1fr}}
 
 .model-look-panel{margin-top:16px}
+.model-style-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.model-style-control{min-width:0;padding:10px;background:#faf9f5;border:1px solid #eae5db}
+.model-style-control label{margin:0 0 8px}
+.model-style-control select{font-size:13px;padding:10px}
+body[data-theme="tech"] .model-style-control{background:#18212b;border-color:#435064}
+body[data-theme="darklux"] .model-style-control{background:#24251f;border-color:var(--line)}
+@media(max-width:380px){.model-style-controls{grid-template-columns:1fr}}
 .model-look-preview-wrap{margin-top:18px;padding:14px;background:linear-gradient(145deg,#f7f3eb,#eee7db);border:1px solid #e6ddcf}
 .model-look-preview-heading{font-size:13px;font-weight:600;letter-spacing:.5px;margin-bottom:12px}
 .model-look-preview-heading span{display:block;font:9px Georgia,serif;letter-spacing:2px;color:#988b78;margin-top:4px}
@@ -445,6 +452,27 @@ main{max-width:1180px;padding:22px 22px 110px}.dashboard-top{display:grid;grid-t
           <div class="empty">先选择一位数字模特和衣橱单品。</div>
         </div>
       </div>
+      <div class="model-style-controls">
+        <div class="model-style-control">
+          <label for="modelPoseSelect">模特姿势偏好</label>
+          <select id="modelPoseSelect">
+            <option value="standing">自然站姿</option>
+            <option value="walking">动态走姿</option>
+            <option value="sitting">优雅坐姿</option>
+            <option value="editorial">时尚杂志姿态</option>
+          </select>
+        </div>
+        <div class="model-style-control">
+          <label for="modelSceneSelect">展示场景偏好</label>
+          <select id="modelSceneSelect">
+            <option value="studio">简约摄影棚</option>
+            <option value="home">温馨室内</option>
+            <option value="street">城市街景</option>
+            <option value="outdoor">自然户外</option>
+          </select>
+        </div>
+      </div>
+      <p class="model-look-tip">姿势与场景目前作为穿搭方案的风格备注保存，不会改变当前 Genlook AI 真实试穿结果，也不会额外消耗试穿额度。</p>
       <label for="modelLookTitle">搭配名称</label>
       <input id="modelLookTitle" maxlength="40" placeholder="例如：周末简约休闲风">
       <div class="actions"><button type="button" id="saveModelLookBtn">保存这套模特搭配</button></div>
@@ -1187,6 +1215,7 @@ function renderModelProfile() {
   if (!active) { activeModelId = null; setActiveModelId(null); }
   renderModelList();
   fillModelForm(active);
+  if (typeof loadModelStylePrefs === "function") loadModelStylePrefs();
   $("modelStatus").textContent = active ? `已载入「${active.name || "未命名模特"}」档案。修改后可保存。` : "尚未创建数字模特档案。点击上方按钮创建第一位。";
   $("modelEntryPanel").querySelector("button").textContent = profiles.length ? `✧ 管理我的 ${profiles.length} 位数字模特` : "✧ 创建我的数字模特";
 }
@@ -1403,6 +1432,41 @@ $("aiTryOnBtn").addEventListener("click", async () => {
   }
 });
 
+// 姿势与场景偏好：按当前模特保存在本机，并随穿搭作品一起记录
+const MODEL_STYLE_PREF_KEY = "privateWardrobeModelStylePrefs";
+const MODEL_POSE_LABELS = { standing: "自然站姿", walking: "动态走姿", sitting: "优雅坐姿", editorial: "时尚杂志姿态" };
+const MODEL_SCENE_LABELS = { studio: "简约摄影棚", home: "温馨室内", street: "城市街景", outdoor: "自然户外" };
+function readModelStylePrefs() {
+  try { return JSON.parse(localStorage.getItem(MODEL_STYLE_PREF_KEY) || "{}"); }
+  catch (e) { return {}; }
+}
+function currentModelStylePrefs() {
+  const profile = creatingNewModel ? null : getActiveModelProfile();
+  const prefs = readModelStylePrefs();
+  const saved = profile ? prefs[profile.id] || {} : {};
+  const pose = $("modelPoseSelect").value;
+  const scene = $("modelSceneSelect").value;
+  return {
+    pose: Object.prototype.hasOwnProperty.call(MODEL_POSE_LABELS, pose) ? pose : (saved.pose || "standing"),
+    scene: Object.prototype.hasOwnProperty.call(MODEL_SCENE_LABELS, scene) ? scene : (saved.scene || "studio")
+  };
+}
+function loadModelStylePrefs() {
+  const profile = creatingNewModel ? null : getActiveModelProfile();
+  const saved = profile ? readModelStylePrefs()[profile.id] || {} : {};
+  $("modelPoseSelect").value = MODEL_POSE_LABELS[saved.pose] ? saved.pose : "standing";
+  $("modelSceneSelect").value = MODEL_SCENE_LABELS[saved.scene] ? saved.scene : "studio";
+}
+function persistModelStylePrefs() {
+  const profile = creatingNewModel ? null : getActiveModelProfile();
+  if (!profile) return;
+  const prefs = readModelStylePrefs();
+  prefs[profile.id] = { pose: $("modelPoseSelect").value, scene: $("modelSceneSelect").value };
+  try { localStorage.setItem(MODEL_STYLE_PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+}
+$("modelPoseSelect").addEventListener("change", persistModelStylePrefs);
+$("modelSceneSelect").addEventListener("change", persistModelStylePrefs);
+
 $("saveModelLookBtn").addEventListener("click", async () => {
   const profile = creatingNewModel ? null : getActiveModelProfile();
   if (!profile) {
@@ -1415,6 +1479,8 @@ $("saveModelLookBtn").addEventListener("click", async () => {
     return;
   }
   const title = $("modelLookTitle").value.trim() || `${profile.name || "数字模特"}的专属搭配`;
+  const stylePrefs = currentModelStylePrefs();
+  persistModelStylePrefs();
   await saveOutfit({
     id: makeId(),
     type: "modelLook",
@@ -1422,7 +1488,11 @@ $("saveModelLookBtn").addEventListener("click", async () => {
     modelId: profile.id,
     modelName: profile.name || "未命名模特",
     itemIds: ids,
-    note: "与数字模特关联的穿搭方案",
+    posePreference: stylePrefs.pose,
+    poseLabel: MODEL_POSE_LABELS[stylePrefs.pose],
+    scenePreference: stylePrefs.scene,
+    sceneLabel: MODEL_SCENE_LABELS[stylePrefs.scene],
+    note: `姿势偏好：${MODEL_POSE_LABELS[stylePrefs.pose]}；场景偏好：${MODEL_SCENE_LABELS[stylePrefs.scene]}（仅作风格记录）`,
     createdAt: new Date().toISOString()
   });
   $("modelLookTitle").value = "";
@@ -1437,7 +1507,7 @@ function startNewModel() {
   $("modelStatus").textContent = "正在创建新模特。填写资料后点击保存，即可加入模特列表。";
   $("modelName").focus();
 }
-$("openModelBtn").addEventListener("click", () => { renderModelProfile(); showPage("modelPage"); renderModelLookBuilder(); });
+$("openModelBtn").addEventListener("click", () => { renderModelProfile(); showPage("modelPage"); loadModelStylePrefs(); renderModelLookBuilder(); });
 $("newModelBtn").addEventListener("click", startNewModel);
 
 $("chooseModelPhotoBtn").addEventListener("click", () => $("modelPhotoInput").click());
