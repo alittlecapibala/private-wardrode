@@ -482,9 +482,20 @@ main{max-width:1180px;padding:22px 22px 110px}.dashboard-top{display:grid;grid-t
       <input id="modelLookTitle" maxlength="40" placeholder="例如：周末简约休闲风">
       <div class="actions"><button type="button" id="saveModelLookBtn">保存这套模特搭配</button></div>
       <div id="modelLookStatus" class="status">选择单品后即可预览搭配方案。</div>
+      <label for="aiTryOnEngine">AI 试穿引擎</label>
+      <select id="aiTryOnEngine">
+        <option value="genlook">Genlook · 原有试穿引擎</option>
+        <option value="kling">Kling · 高级试穿引擎</option>
+      </select>
+      <div id="klingOptions" class="model-style-control hidden" style="margin-top:10px">
+        <label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input id="klingKeepFace" type="checkbox" checked style="width:auto"> 保留模特脸部</label>
+        <label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input id="klingKeepPose" type="checkbox" checked style="width:auto"> 保留参考照片姿势</label>
+        <label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input id="klingKeepBackground" type="checkbox" checked style="width:auto"> 保留参考照片背景</label>
+        <small>提示：勾选后会尽量保留你上传的姿势＋场景参考照片。Kling 生成会消耗 Kling 账户额度。</small>
+      </div>
       <div class="ai-tryon-actions"><button type="button" id="aiTryOnBtn">✧ AI 真实试穿（每次选择一件衣物）</button></div>
       <div id="aiTryOnResult" class="ai-tryon-result hidden"></div>
-      <p class="model-look-tip">AI 试穿会将模特照片和所选衣物照片发送至 AI 服务处理。每次请选择一件衣物；生成可能需要几十秒，并会消耗 Genlook 试穿额度。</p>
+      <p class="model-look-tip">每次请选择一件衣物。Genlook 保留原有流程；Kling 使用独立额度。两种引擎都会优先使用当前姿势＋场景参考照片（如已上传）。</p>
     </div>
   </section>
 
@@ -1371,11 +1382,12 @@ async function readTryOnResponse(response) {
   }
   return data;
 }
-async function waitForTryOnResult(generationId, statusNode) {
-  for (let i = 0; i < 30; i++) {
+async function waitForTryOnResult(generationId, statusNode, engine = "genlook") {
+  const maxAttempts = engine === "kling" ? 60 : 30;
+  for (let i = 0; i < maxAttempts; i++) {
     await new Promise(resolve => setTimeout(resolve, 3000));
-    statusNode.textContent = `AI 正在生成试穿效果……约已等待 ${(i + 1) * 3} 秒`;
-    const response = await fetch(`${PRIVATE_WARDROBE_AI_URL}/status?generationId=${encodeURIComponent(generationId)}`);
+    statusNode.textContent = `${engine === "kling" ? "Kling" : "Genlook"} 正在生成试穿效果……约已等待 ${(i + 1) * 3} 秒`;
+    const response = await fetch(`${PRIVATE_WARDROBE_AI_URL}/status?engine=${encodeURIComponent(engine)}&generationId=${encodeURIComponent(generationId)}`);
     const data = await readTryOnResponse(response);
     const imageUrl = findTryOnImageUrl(data);
     if (imageUrl) return imageUrl;
@@ -1384,7 +1396,7 @@ async function waitForTryOnResult(generationId, statusNode) {
       throw new Error(data.message || data.error || "AI 试穿生成失败，请换一张照片重试。");
     }
   }
-  throw new Error("等待时间较长，暂未取得图片。请稍后再试。");
+  throw new Error("等待时间较长，暂未取得图片。任务可能仍在生成，请稍后再试。");
 }
 
 $("aiTryOnBtn").addEventListener("click", async () => {
@@ -1400,6 +1412,7 @@ $("aiTryOnBtn").addEventListener("click", async () => {
   if (selected.length !== 1) { statusNode.textContent = "请只勾选一件衣物，再进行 AI 真实试穿。"; return; }
   if (!selected[0].image) { statusNode.textContent = "这件衣物没有可用图片，请重新上传图片。"; return; }
 
+  const engine = $("aiTryOnEngine")?.value || "genlook";
   button.disabled = true;
   button.textContent = "正在连接 AI…";
   resultHost.classList.add("hidden");
@@ -1412,13 +1425,19 @@ $("aiTryOnBtn").addEventListener("click", async () => {
     form.append("garmentPhoto", selected[0].image, "garment.jpg");
     form.append("garmentName", selected[0].name || "衣橱单品");
     form.append("description", `${selected[0].category || "服装"}：${selected[0].name || "衣橱单品"}`);
+    form.append("engine", engine);
+    if (engine === "kling") {
+      form.append("keepFace", String($("klingKeepFace").checked));
+      form.append("keepPose", String($("klingKeepPose").checked));
+      form.append("keepBackground", String($("klingKeepBackground").checked));
+    }
 
-    statusNode.textContent = "正在上传照片并提交 AI 试穿，请稍候…";
+    statusNode.textContent = `正在上传照片并提交 ${engine === "kling" ? "Kling 高级" : "Genlook"} AI 试穿，请稍候…`;
     const response = await fetch(`${PRIVATE_WARDROBE_AI_URL}/try-on`, { method: "POST", body: form });
     const data = await readTryOnResponse(response);
     let imageUrl = findTryOnImageUrl(data);
     const generationId = data.generationId || data.generation_id || data.id;
-    if (!imageUrl && generationId) imageUrl = await waitForTryOnResult(generationId, statusNode);
+    if (!imageUrl && generationId) imageUrl = await waitForTryOnResult(generationId, statusNode, engine);
     if (!imageUrl) throw new Error(data.message || "服务已响应，但没有返回试穿图片。请检查 Worker 的接口返回。");
 
     const image = document.createElement("img");
@@ -1427,8 +1446,37 @@ $("aiTryOnBtn").addEventListener("click", async () => {
     image.onload = () => { statusNode.textContent = "AI 试穿完成！"; };
     image.onerror = () => { statusNode.textContent = "试穿已生成，但图片暂时无法加载，请稍后重试。"; };
     const caption = document.createElement("small");
-    caption.textContent = "AI 生成效果仅供穿搭参考，实际颜色和版型可能存在差异。";
-    resultHost.append(image, caption);
+    caption.textContent = `${engine === "kling" ? "Kling 高级试穿" : "Genlook AI 试穿"}效果仅供穿搭参考，实际颜色和版型可能存在差异。`;
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.textContent = "保存这张试穿图到穿搭作品集";
+    saveButton.style.marginTop = "12px";
+    saveButton.addEventListener("click", async () => {
+      if (saveButton.disabled) return;
+      saveButton.disabled = true;
+      saveButton.textContent = "正在保存…";
+      try {
+        const imageResponse = await fetch(imageUrl);
+        if (!imageResponse.ok) throw new Error("图片暂时无法读取，请稍后重试。");
+        const imageBlob = await imageResponse.blob();
+        if (!imageBlob.type.startsWith("image/")) throw new Error("返回内容不是有效图片。");
+        const stylePrefs = currentModelStylePrefs();
+        const title = `${profile.name || "数字模特"} · ${selected[0].name || "单品"} AI试穿`;
+        await saveOutfit({
+          id: makeId(), type: "photo", title,
+          note: `AI真实试穿（${engine === "kling" ? "Kling" : "Genlook"}）｜模特：${profile.name || "未命名模特"}｜单品：${selected[0].name || "衣橱单品"}｜姿势偏好：${MODEL_POSE_LABELS[stylePrefs.pose]}｜场景偏好：${MODEL_SCENE_LABELS[stylePrefs.scene]}`,
+          itemIds: [selected[0].id], photo: imageBlob, createdAt: new Date().toISOString()
+        });
+        saveButton.textContent = "已保存到穿搭作品集 ✓";
+        statusNode.textContent = "AI试穿图片已保存到穿搭作品集。";
+        renderPortfolio();
+      } catch (error) {
+        saveButton.disabled = false;
+        saveButton.textContent = "保存这张试穿图到穿搭作品集";
+        statusNode.textContent = error.message || "保存失败，请稍后重试。";
+      }
+    });
+    resultHost.append(image, caption, saveButton);
     resultHost.classList.remove("hidden");
     statusNode.textContent = "试穿结果已生成，正在显示图片…";
   } catch (error) {
@@ -1437,6 +1485,10 @@ $("aiTryOnBtn").addEventListener("click", async () => {
     button.disabled = false;
     button.textContent = "✧ AI 真实试穿（每次选择一件衣物）";
   }
+});
+
+$("aiTryOnEngine").addEventListener("change", () => {
+  $("klingOptions").classList.toggle("hidden", $("aiTryOnEngine").value !== "kling");
 });
 
 // 姿势与场景偏好：按当前模特保存在本机，并随穿搭作品一起记录
