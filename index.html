@@ -365,6 +365,17 @@ main{max-width:1180px;padding:22px 22px 110px}.dashboard-top{display:grid;grid-t
       <div id="todayStatus" class="status">点击上方按钮，生成今天的穿搭建议。</div>
       <button type="button" id="saveTodayBtn" class="secondary hidden">收藏这套建议</button>
     </div>
+    <div class="panel outfit-section" id="weatherPanel">
+      <h3>天气穿搭建议</h3>
+      <p class="desc">根据所选城市的实时天气和你的衣橱单品，生成当日穿搭建议。天气数据来自免费天气服务。</p>
+      <label for="weatherCityInput">天气城市</label>
+      <input id="weatherCityInput" type="text" value="益阳" placeholder="输入城市，例如：益阳">
+      <div class="actions"><button type="button" id="weatherRefreshBtn">查询天气并推荐</button></div>
+      <div id="weatherSummary" class="status">默认城市：湖南省益阳市。点击上方按钮获取天气和穿搭建议。</div>
+      <div id="weatherAdvice" class="status"></div>
+      <div id="weatherLook" class="look-preview"></div>
+      <button type="button" id="saveWeatherLookBtn" class="secondary hidden">保存到穿搭作品并安排到今天</button>
+    </div>
     <div class="panel outfit-section" id="calendarPanel">
       <h3>穿搭日历</h3>
       <p class="desc">把已保存的穿搭安排到日期，标记每日造型，随时回看。日程保存在本机，并包含在衣橱备份中。</p>
@@ -1004,6 +1015,77 @@ async function renderCalendar() {
     actions.append(edit,remove);card.append(title,meta,actions);host.appendChild(card);
   });
 }
+// 天气穿搭建议：Open-Meteo 免费接口，无需 API Key；城市由用户手动输入
+let currentWeatherItems = [];
+let currentWeatherTitle = "";
+try { $("weatherCityInput").value = localStorage.getItem("PRIVATE_WEATHER_CITY") || "益阳"; } catch(e) {}
+function weatherDescription(code) {
+  if(code===0) return "晴";
+  if([1,2].includes(code)) return "晴间多云";
+  if(code===3) return "阴";
+  if([45,48].includes(code)) return "有雾";
+  if([51,53,55,56,57].includes(code)) return "毛毛雨";
+  if([61,63,65,66,67,80,81,82].includes(code)) return "有雨";
+  if([71,73,75,77,85,86].includes(code)) return "有雪";
+  if([95,96,99].includes(code)) return "雷雨";
+  return "多变天气";
+}
+async function loadWeatherOutfit() {
+  const cityInput=$("weatherCityInput"), city=cityInput.value.trim();
+  const summary=$("weatherSummary"), advice=$("weatherAdvice"), host=$("weatherLook"), saveBtn=$("saveWeatherLookBtn");
+  currentWeatherItems=[]; saveBtn.classList.add("hidden"); host.innerHTML=""; advice.textContent="";
+  if(!city){summary.textContent="请先输入城市名称。";return;}
+  const refresh=$("weatherRefreshBtn"); refresh.disabled=true; refresh.textContent="正在查询…";
+  summary.textContent="正在获取城市和天气信息，请稍候…";
+  try {
+    const geoUrl="https://geocoding-api.open-meteo.com/v1/search?"+new URLSearchParams({name:city,count:"5",language:"zh",format:"json"});
+    const geoRes=await fetch(geoUrl); if(!geoRes.ok) throw new Error("城市查询服务暂时不可用");
+    const geo=await geoRes.json(); const place=(geo.results||[]).find(x=>x.country_code==="CN") || (geo.results||[])[0];
+    if(!place) throw new Error("没有找到这个城市，请检查名称后重试");
+    const weatherUrl="https://api.open-meteo.com/v1/forecast?"+new URLSearchParams({latitude:String(place.latitude),longitude:String(place.longitude),current:"temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m",daily:"temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code",timezone:"auto",forecast_days:"1"});
+    const wxRes=await fetch(weatherUrl); if(!wxRes.ok) throw new Error("天气服务暂时不可用");
+    const wx=await wxRes.json(), c=wx.current||{}, d=wx.daily||{};
+    const temp=Number(c.temperature_2m), feels=Number(c.apparent_temperature), max=Number(d.temperature_2m_max?.[0]), min=Number(d.temperature_2m_min?.[0]);
+    const rainChance=Number(d.precipitation_probability_max?.[0]||0), code=Number(c.weather_code ?? d.weather_code?.[0] ?? -1);
+    const desc=weatherDescription(code), isRain=rainChance>=40 || Number(c.precipitation||0)>0 || [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code);
+    const displayCity=[place.admin1,place.name].filter(Boolean).join("·");
+    summary.textContent=`${displayCity}｜${desc}｜当前 ${Number.isFinite(temp)?Math.round(temp)+"℃":"温度暂无"}，体感 ${Number.isFinite(feels)?Math.round(feels)+"℃":"暂无"}｜今日 ${Number.isFinite(min)?Math.round(min):"—"}～${Number.isFinite(max)?Math.round(max):"—"}℃｜降水概率 ${rainChance}%`;
+    try { localStorage.setItem("PRIVATE_WEATHER_CITY",city); } catch(e) {}
+    const items=await getRecords();
+    const selected=[];
+    const addOne=(category)=>{const found=items.filter(x=>x.category===category);if(found.length)selected.push(found[Math.floor(Math.random()*found.length)]);};
+    addOne("上衣");
+    if(items.some(x=>x.category==="裤装"||x.category==="裙装")){const bottoms=items.filter(x=>["裤装","裙装"].includes(x.category));selected.push(bottoms[Math.floor(Math.random()*bottoms.length)]);}
+    addOne("鞋履");
+    if(isRain || (Number.isFinite(min)&&min<=16) || (Number.isFinite(feels)&&feels<=16)) addOne("外套");
+    const tips=[];
+    if(isRain) tips.push("有降水可能，建议选择方便活动的鞋履，并携带雨伞；外套优先考虑防水材质。");
+    if(Number.isFinite(feels)&&feels<=8) tips.push("体感偏冷，建议叠穿保暖内搭和厚外套。");
+    else if(Number.isFinite(feels)&&feels<=17) tips.push("早晚可能偏凉，建议采用可穿脱的叠穿方式。");
+    else if(Number.isFinite(feels)&&feels>=28) tips.push("体感较热，建议选择轻薄、透气、浅色衣物。");
+    else tips.push("温度相对适中，可按日常场合选择舒适搭配。");
+    if(Number(c.wind_speed_10m)>=25) tips.push("风力较大，建议增加防风外层。");
+    advice.textContent=tips.join(" ")+(items.length?" 以下从你的衣橱中挑选了可用单品。":" 你的衣橱暂时还没有单品，先添加衣物后即可生成专属搭配。");
+    currentWeatherItems=selected;
+    currentWeatherTitle=`${displayCity}${new Date().toLocaleDateString("zh-CN")}天气穿搭`;
+    if(!selected.length){host.innerHTML='<div class="empty">衣橱里还没有适合自动组合的上衣、下装或鞋履。</div>';return;}
+    selected.forEach(item=>{const wrap=document.createElement("div");if(item.image){const img=document.createElement("img");img.src=URL.createObjectURL(item.image);img.alt=item.name||"衣物";wrap.appendChild(img);}const cap=document.createElement("small");cap.textContent=`${item.category} · ${item.name||"未命名单品"}`;wrap.appendChild(cap);host.appendChild(wrap);});
+    saveBtn.classList.remove("hidden");
+  } catch(err) {
+    summary.textContent="天气查询失败："+(err.message||"网络连接异常")+"。请检查网络，或稍后重试。部分地区可能无法直接连接免费天气服务。";
+  } finally { refresh.disabled=false; refresh.textContent="查询天气并推荐"; }
+}
+$("weatherRefreshBtn").addEventListener("click",loadWeatherOutfit);
+$("saveWeatherLookBtn").addEventListener("click",async()=>{
+  if(!currentWeatherItems.length)return;
+  const ids=currentWeatherItems.map(x=>x.id), today=localDateKey(new Date());
+  const record={id:makeId(),type:"combination",title:currentWeatherTitle||"天气推荐穿搭",itemIds:ids,note:"根据所选城市当天的天气生成",createdAt:new Date().toISOString(),scheduledDate:today};
+  await saveOutfit(record);
+  $("weatherAdvice").textContent="已保存到穿搭作品集，并安排到今天的穿搭日历。";
+  $("saveWeatherLookBtn").classList.add("hidden");
+  renderCalendar();renderPortfolio();
+});
+
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function escapeAttr(value){return escapeHtml(value);}
 $("calendarPrev").addEventListener("click",()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar();});
