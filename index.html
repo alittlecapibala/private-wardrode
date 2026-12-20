@@ -561,54 +561,20 @@ function openDatabase() {
     request.onerror = () => reject(request.error);
   });
 }
-function saveRecord(record) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction("items", "readwrite");
-    tx.objectStore("items").put(record);
-    tx.oncomplete = () => { resolve(); if(typeof renderHomeDashboard === "function" && db) renderHomeDashboard(); };
-    tx.onerror = () => reject(tx.error);
-  });
-}
-function getRecords() {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction("items", "readonly");
-    const req = tx.objectStore("items").getAll();
-    req.onsuccess = () => resolve(req.result || []);
-    req.onerror = () => reject(req.error);
-  });
-}
-function deleteRecord(id) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction("items", "readwrite");
-    tx.objectStore("items").delete(id);
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error);
-  });
-}
-function saveOutfit(record) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction("outfits", "readwrite");
-    tx.objectStore("outfits").put(record);
-    tx.oncomplete = () => { resolve(); if(typeof renderHomeDashboard === "function" && db) renderHomeDashboard(); };
-    tx.onerror = () => reject(tx.error);
-  });
-}
-function getOutfits() {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction("outfits", "readonly");
-    const req = tx.objectStore("outfits").getAll();
-    req.onsuccess = () => resolve(req.result || []);
-    req.onerror = () => reject(req.error);
-  });
-}
-function deleteOutfit(id) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction("outfits", "readwrite");
-    tx.objectStore("outfits").delete(id);
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error);
-  });
-}
+async function uploadPrivateImage(blob,path){if(!blob)return null;const {error}=await wardrobeAuth.storage.from('private-wardrobe').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:true});if(error)throw error;return path;}
+async function downloadPrivateImage(path){if(!path)return null;const {data,error}=await wardrobeAuth.storage.from('private-wardrobe').download(path);if(error)throw error;return data;}
+async function cloudSaveItem(record){const prior=await wardrobeAuth.from('private_wardrobe_items').select('data').eq('id',record.id).maybeSingle();if(prior.error)throw prior.error;const old=prior.data?.data||{};const imagePath=record.image?await uploadPrivateImage(record.image,wardrobeUser.id+'/items/'+record.id+'/image'):(old.imagePath||null);const originalPath=record.original?await uploadPrivateImage(record.original,wardrobeUser.id+'/items/'+record.id+'/original'):(old.originalPath||null);const data={...record,imagePath,originalPath};delete data.image;delete data.original;const {error}=await wardrobeAuth.from('private_wardrobe_items').upsert({id:String(record.id),user_id:wardrobeUser.id,data,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;}
+async function cloudSaveOutfit(record){const prior=await wardrobeAuth.from('private_wardrobe_outfits').select('data').eq('id',record.id).maybeSingle();if(prior.error)throw prior.error;const old=prior.data?.data||{};const photoPath=record.photo?await uploadPrivateImage(record.photo,wardrobeUser.id+'/outfits/'+record.id+'/photo'):(old.photoPath||null);const data={...record,photoPath};delete data.photo;const {error}=await wardrobeAuth.from('private_wardrobe_outfits').upsert({id:String(record.id),user_id:wardrobeUser.id,data,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;}
+function saveRecord(record){return cloudSaveItem(record).then(()=>new Promise((resolve,reject)=>{const tx=db.transaction('items','readwrite');tx.objectStore('items').put(record);tx.oncomplete=()=>{resolve();if(typeof renderHomeDashboard==='function'&&db)renderHomeDashboard();};tx.onerror=()=>reject(tx.error);}));}
+function getRecords(){return new Promise((resolve,reject)=>{const tx=db.transaction('items','readonly'),req=tx.objectStore('items').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
+async function deleteRecord(id){const {error}=await wardrobeAuth.from('private_wardrobe_items').delete().eq('id',String(id));if(error)throw error;return new Promise((resolve,reject)=>{const tx=db.transaction('items','readwrite');tx.objectStore('items').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+function saveOutfit(record){return cloudSaveOutfit(record).then(()=>new Promise((resolve,reject)=>{const tx=db.transaction('outfits','readwrite');tx.objectStore('outfits').put(record);tx.oncomplete=()=>{resolve();if(typeof renderHomeDashboard==='function'&&db)renderHomeDashboard();};tx.onerror=()=>reject(tx.error);}));}
+function getOutfits(){return new Promise((resolve,reject)=>{const tx=db.transaction('outfits','readonly'),req=tx.objectStore('outfits').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
+async function deleteOutfit(id){const {error}=await wardrobeAuth.from('private_wardrobe_outfits').delete().eq('id',String(id));if(error)throw error;return new Promise((resolve,reject)=>{const tx=db.transaction('outfits','readwrite');tx.objectStore('outfits').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+async function syncCloudToLocal(){const [ir,or]=await Promise.all([wardrobeAuth.from('private_wardrobe_items').select('id,data').eq('user_id',wardrobeUser.id),wardrobeAuth.from('private_wardrobe_outfits').select('id,data').eq('user_id',wardrobeUser.id)]);if(ir.error)throw ir.error;if(or.error)throw or.error;const items=[];for(const row of ir.data||[]){const d=row.data||{};items.push({...d,id:row.id,image:d.imagePath?await downloadPrivateImage(d.imagePath):null,original:d.originalPath?await downloadPrivateImage(d.originalPath):null});}const looks=[];for(const row of or.data||[]){const d=row.data||{};looks.push({...d,id:row.id,photo:d.photoPath?await downloadPrivateImage(d.photoPath):null});}const tx=db.transaction(['items','outfits'],'readwrite'),is=tx.objectStore('items'),os=tx.objectStore('outfits');is.clear();os.clear();items.forEach(x=>is.put(x));looks.forEach(x=>os.put(x));await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('缓存更新失败'));});return {items:items.length,outfits:looks.length};}
+async function openLegacyDatabase(){return new Promise((resolve,reject)=>{const request=indexedDB.open('PrivateWardrobeDB',2);request.onupgradeneeded=()=>request.transaction.abort();request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
+async function readLegacyStore(database,name){if(!database.objectStoreNames.contains(name))return [];return new Promise((resolve,reject)=>{const tx=database.transaction(name,'readonly'),req=tx.objectStore(name).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
+async function offerLegacyImport(counts){if(counts.items||counts.outfits)return;let legacy;try{legacy=await openLegacyDatabase();}catch(e){return;}const oldItems=await readLegacyStore(legacy,'items'),oldLooks=await readLegacyStore(legacy,'outfits');legacy.close();if(!oldItems.length&&!oldLooks.length)return;if(!confirm('发现这台设备原来的衣橱数据：'+oldItems.length+'件衣物、'+oldLooks.length+'套穿搭。\n是否导入当前登录账号的云端衣橱？\n\n原始本机数据会保留，不会删除。'))return;for(const item of oldItems)await saveRecord(item);for(const look of oldLooks)await saveOutfit(look);alert('导入完成：'+oldItems.length+'件衣物、'+oldLooks.length+'套穿搭。原始数据仍保留在本机。');}
 const makeId = () => Date.now().toString() + Math.random().toString(16).slice(2);
 function showPage(pageId) {
   ["homePage","addPage","wardrobePage","outfitPage","modelPage"].forEach(id =>
@@ -1810,6 +1776,8 @@ async function init() {
   renderCategories();
   try {
     await openDatabase();
+    const cloudCounts = await syncCloudToLocal();
+    await offerLegacyImport(cloudCounts);
     const items = await getRecords();
     const looks = await getOutfits();
     const modelProfiles = loadModelProfiles();
