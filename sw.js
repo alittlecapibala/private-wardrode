@@ -1,4 +1,4 @@
-const CACHE_NAME = "private-wardrobe-v1";
+const CACHE_NAME = "private-wardrobe-v2";
 const APP_FILES = [
   "./",
   "./index.html",
