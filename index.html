@@ -12,6 +12,9 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>PRIVATE 衣橱</title>
 <style>
+body.auth-logged-out header .top-nav,body.auth-logged-out .header-add,body.auth-logged-out main>section:not(#authPanel),body.auth-logged-out .bottom{display:none!important}
+#authPanel{max-width:460px;margin:12vh auto 30px;padding:26px}
+.auth-account{font-size:12px;color:#8b806d;line-height:1.7;margin-top:8px;overflow-wrap:anywhere}
 *{box-sizing:border-box}
 body{margin:0;background:#f5f1e9;color:#292820;font-family:Arial,"Microsoft YaHei",sans-serif}
 header{padding:25px 22px;display:flex;justify-content:space-between;align-items:center}
@@ -520,7 +523,13 @@ main{max-width:1180px;padding:22px 22px 110px}.dashboard-top{display:grid;grid-t
   <div data-page="modelPage"><b>◉</b>模特</div>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://dsopgqodnevjewydfxbb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BWBx53NuOgA79QpZPX4Vvw_Eo7sz9A2";
+const wardrobeAuth = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let wardrobeUser = null;
+let initializedUserId = null;
 const categories = [
   ["👕","上衣","TOPS"], ["👖","裤装","BOTTOMS"], ["👗","裙装","DRESSES"],
   ["🧥","外套","OUTERWEAR"], ["👟","鞋履","SHOES"], ["👜","包包","BAGS"],
@@ -538,7 +547,7 @@ let activeCategory = "全部衣物";
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("PrivateWardrobeDB", 2);
+    const request = indexedDB.open("PrivateWardrobeDB_" + (wardrobeUser?.id || "legacy"), 2);
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains("items")) {
@@ -1810,15 +1819,67 @@ async function init() {
     activeModelId = modelProfiles.some(x => x.id === savedActiveId) ? savedActiveId : (modelProfiles[0]?.id || null);
     if (activeModelId) setActiveModelId(activeModelId);
     if (modelProfiles.length) $("modelEntryPanel").querySelector("button").textContent = `✧ 管理我的 ${modelProfiles.length} 位数字模特`;
-    $("authPanel").classList.add("hidden");
     $("emptyMessage").textContent = items.length ? "" : "这里还没有衣物，点击添加开始建立你的衣橱。";
-    $("backupStatus").textContent = `本机已保存 ${items.length} 件衣物、${looks.length} 套穿搭作品。数据目前仅保存在这台设备，建议定期导出备份。`;
+    $("backupStatus").textContent = "当前账号本机保存 " + items.length + " 件衣物、" + looks.length + " 套穿搭作品。云端同步接入正在进行中。";
   } catch(e) {
     console.error(e);
     $("emptyMessage").textContent = "本地衣橱初始化失败：" + (e.message || "请刷新页面重试。");
   }
 }
-init();
+async function enterWardrobe(user) {
+  if (!user) {
+    wardrobeUser = null; initializedUserId = null; db = null;
+    document.body.classList.add('auth-logged-out');
+    $('authPanel').classList.remove('hidden'); $('authAccount').classList.add('hidden'); $('signOutBtn').classList.add('hidden');
+    $('authNickname').classList.remove('hidden'); $('authEmail').classList.remove('hidden'); $('authPassword').classList.remove('hidden');
+    $('authPanel').querySelectorAll('label').forEach(el => el.classList.remove('hidden'));
+    $('signUpBtn').classList.remove('hidden'); $('signInBtn').classList.remove('hidden');
+    $('authStatus').textContent = '请注册或登录，进入你的私人衣橱。'; return;
+  }
+  if (initializedUserId === user.id) return;
+  wardrobeUser = user; initializedUserId = user.id;
+  document.body.classList.remove('auth-logged-out');
+  $('authPanel').classList.remove('hidden');
+  $('authNickname').classList.add('hidden'); $('authEmail').classList.add('hidden'); $('authPassword').classList.add('hidden');
+  $('authPanel').querySelectorAll('label').forEach(el => el.classList.add('hidden'));
+  $('signUpBtn').classList.add('hidden'); $('signInBtn').classList.add('hidden');
+  $('authAccount').classList.remove('hidden'); $('authAccount').textContent = '已登录：' + user.email;
+  $('signOutBtn').classList.remove('hidden'); $('authStatus').textContent = '账号已登录，正在打开你的独立本机空间…';
+  try { await init(); $('authStatus').textContent = '登录成功。'; }
+  catch(e) { $('authStatus').textContent = '衣橱初始化失败：' + (e.message || '请刷新重试。'); }
+}
+async function initializeAuth() {
+  document.body.classList.add('auth-logged-out'); $('authStatus').textContent = '正在连接账号服务…';
+  $('signUpBtn').addEventListener('click', async () => {
+    const email=$('authEmail').value.trim(), password=$('authPassword').value, nickname=$('authNickname').value.trim();
+    if(!email||!password){$('authStatus').textContent='请填写邮箱和密码。';return;}
+    if(password.length<8){$('authStatus').textContent='密码至少需要 8 位。';return;}
+    $('signUpBtn').disabled=true; $('authStatus').textContent='正在创建账号…';
+    try { const {data,error}=await wardrobeAuth.auth.signUp({email,password,options:{data:{nickname}}});
+      if(error) throw error;
+      if(data.session) await enterWardrobe(data.user);
+      else $('authStatus').textContent='注册请求已提交。当前 Supabase 设置要求先验证邮箱，请查看邮箱中的确认邮件后再登录。';
+    } catch(e) {$('authStatus').textContent=e.message||'注册失败，请重试。';}
+    finally {$('signUpBtn').disabled=false;}
+  });
+  $('signInBtn').addEventListener('click', async () => {
+    const email=$('authEmail').value.trim(), password=$('authPassword').value;
+    if(!email||!password){$('authStatus').textContent='请填写邮箱和密码。';return;}
+    $('signInBtn').disabled=true; $('authStatus').textContent='正在登录…';
+    try {const {data,error}=await wardrobeAuth.auth.signInWithPassword({email,password});if(error)throw error;await enterWardrobe(data.user);}
+    catch(e){$('authStatus').textContent=e.message||'登录失败，请检查邮箱和密码。';}
+    finally {$('signInBtn').disabled=false;}
+  });
+  $('signOutBtn').addEventListener('click', async () => {
+    $('signOutBtn').disabled=true; const {error}=await wardrobeAuth.auth.signOut(); $('signOutBtn').disabled=false;
+    if(error) $('authStatus').textContent=error.message;
+  });
+  wardrobeAuth.auth.onAuthStateChange((_event,session)=>{void enterWardrobe(session?.user||null);});
+  const {data,error}=await wardrobeAuth.auth.getSession();
+  if(error) $('authStatus').textContent='账号服务连接失败：'+error.message;
+  else await enterWardrobe(data.session?.user||null);
+}
+initializeAuth();
 </script>
 
 <script>
