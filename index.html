@@ -675,7 +675,7 @@ $("saveBtn").addEventListener("click", async () => {
     $("status").textContent = "请先选择照片并点击美化照片。"; return;
   }
   $("saveBtn").disabled = true;
-  $("status").textContent = "正在保存到本机……";
+  $("status").textContent = "正在安全保存到你的云端衣橱……";
   try {
     const existing = editingId ? (await getRecords()).find(x => x.id === editingId) : null;
     const record = {
@@ -691,7 +691,7 @@ $("saveBtn").addEventListener("click", async () => {
     };
     await saveRecord(record);
     resetForm();
-    $("status").textContent = "已保存在这台设备的私人衣橱中。";
+    $("status").textContent = "已安全保存到你的云端私人衣橱。";
     await showWardrobe(activeCategory);
   } catch (e) {
     console.error(e);
@@ -1129,13 +1129,13 @@ $("savePortfolioBtn").addEventListener("click", async () => {
   const title = $("portfolioTitle").value.trim() || "我的穿搭作品";
   await saveOutfit({ id: makeId(), type: "photo", title, note: $("portfolioNote").value.trim(), itemIds: [], photo: portfolioFile, createdAt: new Date().toISOString() });
   portfolioFile = null; $("portfolioPhoto").value = ""; $("portfolioTitle").value = ""; $("portfolioNote").value = ""; $("portfolioPreview").classList.add("hidden");
-  $("portfolioStatus").textContent = "已保存到本机穿搭作品集。"; renderPortfolio();
+  $("portfolioStatus").textContent = "已保存到你的云端穿搭作品集。"; renderPortfolio();
 });
 
 // 多数字模特管理：兼容旧版单模特档案，资料仅保存在当前设备
-const MODEL_PROFILE_KEY = "privateWardrobeModelProfile"; // 旧版单档案键，保留用于自动迁移
-const MODEL_PROFILES_KEY = "privateWardrobeModelProfiles";
-const ACTIVE_MODEL_KEY = "privateWardrobeActiveModelId";
+const MODEL_PROFILE_KEY = "privateWardrobeModelProfile_" + (wardrobeUser?.id || "guest"); // 旧版单档案键，保留用于自动迁移
+const MODEL_PROFILES_KEY = "privateWardrobeModelProfiles_" + (wardrobeUser?.id || "guest");
+const ACTIVE_MODEL_KEY = "privateWardrobeActiveModelId_" + (wardrobeUser?.id || "guest");
 let activeModelId = null;
 let creatingNewModel = false;
 function loadModelProfiles() {
@@ -1549,7 +1549,7 @@ $("aiTryOnEngine").addEventListener("change", () => {
 });
 
 // 姿势与场景偏好：按当前模特保存在本机，并随穿搭作品一起记录
-const MODEL_STYLE_PREF_KEY = "privateWardrobeModelStylePrefs";
+const MODEL_STYLE_PREF_KEY = "privateWardrobeModelStylePrefs_" + (wardrobeUser?.id || "guest");
 const MODEL_POSE_LABELS = { standing: "自然站姿", walking: "动态走姿", sitting: "优雅坐姿", editorial: "时尚杂志姿态" };
 const MODEL_SCENE_LABELS = { studio: "简约摄影棚", home: "温馨室内", street: "城市街景", outdoor: "自然户外" };
 function readModelStylePrefs() {
@@ -1583,7 +1583,7 @@ function persistModelStylePrefs() {
 $("modelPoseSelect").addEventListener("change", () => { persistModelStylePrefs(); renderModelStylePhoto(); });
 $("modelSceneSelect").addEventListener("change", () => { persistModelStylePrefs(); renderModelStylePhoto(); });
 
-const MODEL_STYLE_PHOTOS_KEY = "privateWardrobeModelStylePhotos";
+const MODEL_STYLE_PHOTOS_KEY = "privateWardrobeModelStylePhotos_" + (wardrobeUser?.id || "guest");
 function modelStylePhotoKey(profile) {
   return `${profile.id}_${$("modelPoseSelect").value}_${$("modelSceneSelect").value}`;
 }
@@ -1788,7 +1788,7 @@ async function init() {
     if (activeModelId) setActiveModelId(activeModelId);
     if (modelProfiles.length) $("modelEntryPanel").querySelector("button").textContent = `✧ 管理我的 ${modelProfiles.length} 位数字模特`;
     $("emptyMessage").textContent = items.length ? "" : "这里还没有衣物，点击添加开始建立你的衣橱。";
-    $("backupStatus").textContent = "当前账号本机保存 " + items.length + " 件衣物、" + looks.length + " 套穿搭作品。云端同步接入正在进行中。";
+    $("backupStatus").textContent = "云端已同步 " + items.length + " 件衣物、" + looks.length + " 套穿搭作品。数字模特资料目前保存在本账号使用的设备上。";
   } catch(e) {
     console.error(e);
     $("emptyMessage").textContent = "本地衣橱初始化失败：" + (e.message || "请刷新页面重试。");
@@ -1814,7 +1814,7 @@ async function enterWardrobe(user) {
   $('authAccount').classList.remove('hidden'); $('authAccount').textContent = '已登录：' + user.email;
   $('signOutBtn').classList.remove('hidden'); $('authStatus').textContent = '账号已登录，正在打开你的独立本机空间…';
   try { await init(); $('authStatus').textContent = '登录成功。'; }
-  catch(e) { $('authStatus').textContent = '衣橱初始化失败：' + (e.message || '请刷新重试。'); }
+  catch(e) { initializedUserId=null; wardrobeUser=null; db=null; document.body.classList.add('auth-logged-out'); $('authStatus').textContent = '云端连接失败，私人数据暂未打开：' + (e.message || '请检查网络后刷新重试。'); }
 }
 async function initializeAuth() {
   document.body.classList.add('auth-logged-out'); $('authStatus').textContent = '正在连接账号服务…';
