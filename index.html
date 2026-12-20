@@ -1791,7 +1791,8 @@ async function init() {
     $("backupStatus").textContent = "云端已同步 " + items.length + " 件衣物、" + looks.length + " 套穿搭作品。数字模特资料目前保存在本账号使用的设备上。";
   } catch(e) {
     console.error(e);
-    $("emptyMessage").textContent = "本地衣橱初始化失败：" + (e.message || "请刷新页面重试。");
+    $("emptyMessage").textContent = "云端衣橱连接失败：" + (e.message || "请刷新页面重试。");
+    throw e;
   }
 }
 async function enterWardrobe(user) {
@@ -1819,7 +1820,7 @@ async function enterWardrobe(user) {
   $('authAccount').classList.remove('hidden'); $('authAccount').textContent = '已登录：' + user.email;
   $('signOutBtn').classList.remove('hidden'); $('authStatus').textContent = '账号已登录，正在打开你的独立本机空间…';
   try { await init(); $('authStatus').textContent = '登录成功。'; }
-  catch(e) { initializedUserId=null; wardrobeUser=null; db=null; document.body.classList.add('auth-logged-out'); $('authStatus').textContent = '云端连接失败，私人数据暂未打开：' + (e.message || '请检查网络后刷新重试。'); }
+  catch(e) { initializedUserId=null; wardrobeUser=null; db=null; document.body.classList.add('auth-logged-out'); $('authNickname').classList.remove('hidden'); $('authEmail').classList.remove('hidden'); $('authPassword').classList.remove('hidden'); $('authPanel').querySelectorAll('label').forEach(el=>el.classList.remove('hidden')); $('signUpBtn').classList.remove('hidden'); $('signInBtn').classList.remove('hidden'); $('authAccount').classList.add('hidden'); $('signOutBtn').classList.add('hidden'); $('authStatus').textContent = '云端连接失败，私人数据暂未打开：' + (e.message || '请检查网络后刷新重试。'); }
 }
 async function initializeAuth() {
   document.body.classList.add('auth-logged-out'); $('authStatus').textContent = '正在连接账号服务…';
