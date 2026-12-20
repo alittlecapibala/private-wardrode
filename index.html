@@ -1133,9 +1133,9 @@ $("savePortfolioBtn").addEventListener("click", async () => {
 });
 
 // 多数字模特管理：兼容旧版单模特档案，资料仅保存在当前设备
-const MODEL_PROFILE_KEY = "privateWardrobeModelProfile_" + (wardrobeUser?.id || "guest"); // 旧版单档案键，保留用于自动迁移
-const MODEL_PROFILES_KEY = "privateWardrobeModelProfiles_" + (wardrobeUser?.id || "guest");
-const ACTIVE_MODEL_KEY = "privateWardrobeActiveModelId_" + (wardrobeUser?.id || "guest");
+let MODEL_PROFILE_KEY = "privateWardrobeModelProfile_guest"; // 旧版单档案键，保留用于自动迁移
+let MODEL_PROFILES_KEY = "privateWardrobeModelProfiles_guest";
+let ACTIVE_MODEL_KEY = "privateWardrobeActiveModelId_guest";
 let activeModelId = null;
 let creatingNewModel = false;
 function loadModelProfiles() {
@@ -1549,7 +1549,7 @@ $("aiTryOnEngine").addEventListener("change", () => {
 });
 
 // 姿势与场景偏好：按当前模特保存在本机，并随穿搭作品一起记录
-const MODEL_STYLE_PREF_KEY = "privateWardrobeModelStylePrefs_" + (wardrobeUser?.id || "guest");
+let MODEL_STYLE_PREF_KEY = "privateWardrobeModelStylePrefs_guest";
 const MODEL_POSE_LABELS = { standing: "自然站姿", walking: "动态走姿", sitting: "优雅坐姿", editorial: "时尚杂志姿态" };
 const MODEL_SCENE_LABELS = { studio: "简约摄影棚", home: "温馨室内", street: "城市街景", outdoor: "自然户外" };
 function readModelStylePrefs() {
@@ -1583,7 +1583,7 @@ function persistModelStylePrefs() {
 $("modelPoseSelect").addEventListener("change", () => { persistModelStylePrefs(); renderModelStylePhoto(); });
 $("modelSceneSelect").addEventListener("change", () => { persistModelStylePrefs(); renderModelStylePhoto(); });
 
-const MODEL_STYLE_PHOTOS_KEY = "privateWardrobeModelStylePhotos_" + (wardrobeUser?.id || "guest");
+let MODEL_STYLE_PHOTOS_KEY = "privateWardrobeModelStylePhotos_guest";
 function modelStylePhotoKey(profile) {
   return `${profile.id}_${$("modelPoseSelect").value}_${$("modelSceneSelect").value}`;
 }
@@ -1806,6 +1806,11 @@ async function enterWardrobe(user) {
   }
   if (initializedUserId === user.id) return;
   wardrobeUser = user; initializedUserId = user.id;
+  MODEL_PROFILE_KEY = "privateWardrobeModelProfile_" + user.id;
+  MODEL_PROFILES_KEY = "privateWardrobeModelProfiles_" + user.id;
+  ACTIVE_MODEL_KEY = "privateWardrobeActiveModelId_" + user.id;
+  MODEL_STYLE_PREF_KEY = "privateWardrobeModelStylePrefs_" + user.id;
+  MODEL_STYLE_PHOTOS_KEY = "privateWardrobeModelStylePhotos_" + user.id;
   document.body.classList.remove('auth-logged-out');
   $('authPanel').classList.remove('hidden');
   $('authNickname').classList.add('hidden'); $('authEmail').classList.add('hidden'); $('authPassword').classList.add('hidden');
