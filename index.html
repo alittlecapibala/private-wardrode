@@ -218,6 +218,18 @@ main{max-width:1180px;padding:22px 22px 110px}.dashboard-top{display:grid;grid-t
 @media(min-width:761px){.bottom{display:none}.dashboard-page{padding-top:6px}.section-title h3{font-size:16px}}
 @media(max-width:430px){.dashboard-actions button{flex:1;min-width:0;padding:12px 9px;font-size:11px}.mini-feed{grid-template-columns:1fr}.stat-card{min-height:125px;padding:15px}.stat-card strong{font-size:29px}.stat-style{min-height:100px}.dashboard-intro h1{font-size:30px}}
 
+
+.share-panel{margin-top:22px;padding:18px;background:var(--surface,#fffefa);border:1px solid var(--line,#eae5db);border-radius:14px}
+.share-panel h3{font-size:15px;font-weight:500;margin:0 0 8px}
+.share-list{display:grid;gap:9px;margin-top:12px}
+.share-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:var(--surface2,#f7f4ee);border:1px solid var(--line,#eae5db);font-size:12px}
+.share-row span{min-width:0;overflow-wrap:anywhere}
+.share-row button,.share-action{padding:8px 10px;font-size:11px;white-space:nowrap}
+.share-subtitle{font-size:11px;color:var(--muted,#999084);margin:18px 0 7px}
+.share-item-card{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line,#eae5db);margin-top:8px;background:var(--surface,#fffefa)}
+.share-item-card img{width:58px;height:58px;object-fit:contain;background:#f0eadd}
+.share-item-card strong{display:block;font-size:12px}.share-item-card small{font-size:10px;color:var(--muted,#999084)}
+
 </style>
 </head>
 <body>
@@ -350,6 +362,16 @@ main{max-width:1180px;padding:22px 22px 110px}.dashboard-top{display:grid;grid-t
     <input id="wardrobeSearch" type="search" placeholder="搜索衣物名称、品牌或颜色" style="margin-bottom:14px;">
     <div id="savedGrid" class="saved-grid"></div>
     <div id="emptyMessage" class="empty">这里还没有衣物，点击添加开始建立你的衣橱。</div>
+
+    <section class="share-panel" id="shareCenter">
+      <h3>分享中心</h3>
+      <p class="desc">你的衣橱默认只有自己可见。输入对方注册 PRIVATE 的邮箱，邀请对方查看指定单品或穿搭；对方接受后才可查看，你也可以随时撤销。</p>
+      <div id="shareCenterStatus" class="status">分享管理加载中…</div>
+      <div class="share-subtitle">我发出的邀请</div>
+      <div id="outgoingShares" class="share-list"></div>
+      <div class="share-subtitle">分享给我的内容</div>
+      <div id="incomingShares" class="share-list"></div>
+    </section>
   </section>
 
   <section id="outfitPage" class="hidden">
@@ -729,6 +751,83 @@ async function editItem(id) {
   }
   showPage("addPage");
 }
+
+async function createWardrobeShare(kind, recordId) {
+  if (!wardrobeUser) throw new Error("请先登录。");
+  const email = (prompt("请输入对方注册 PRIVATE 的邮箱：") || "").trim().toLowerCase();
+  if (!email) return;
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error("邮箱格式不正确。");
+  if (email === String(wardrobeUser.email || "").toLowerCase()) throw new Error("不能分享给自己。");
+  const payload = {owner_id:wardrobeUser.id, recipient_email:email, item_id:kind==="item"?String(recordId):null, outfit_id:kind==="outfit"?String(recordId):null};
+  const {error} = await wardrobeAuth.from("private_wardrobe_shares").insert(payload);
+  if (error) throw error;
+  $("shareCenterStatus").textContent = "邀请已发出。对方登录同一邮箱后，可在分享中心接受邀请。";
+  await renderShareCenter();
+}
+async function renderShareCenter() {
+  const outgoing = $("outgoingShares"), incoming = $("incomingShares"), status = $("shareCenterStatus");
+  if (!outgoing || !incoming || !wardrobeUser) return;
+  outgoing.innerHTML = ""; incoming.innerHTML = "";
+  try {
+    const email = String(wardrobeUser.email || "").toLowerCase();
+    const [outRes,inRes] = await Promise.all([
+      wardrobeAuth.from("private_wardrobe_shares").select("*").eq("owner_id",wardrobeUser.id).order("created_at",{ascending:false}),
+      wardrobeAuth.from("private_wardrobe_shares").select("*").eq("recipient_email",email).order("created_at",{ascending:false})
+    ]);
+    if (outRes.error) throw outRes.error;
+    if (inRes.error) throw inRes.error;
+    const stateText = {pending:"等待对方接受",accepted:"已接受",revoked:"已撤销"};
+    for (const row of outRes.data || []) {
+      const line = document.createElement("div"); line.className="share-row";
+      const info = document.createElement("span");
+      info.textContent = (row.item_id ? "单品分享" : "穿搭分享") + " → " + row.recipient_email + " · " + (stateText[row.status] || row.status);
+      line.appendChild(info);
+      if (row.status !== "revoked") {
+        const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.textContent="撤销";
+        btn.addEventListener("click",async()=>{btn.disabled=true;try{const {error}=await wardrobeAuth.from("private_wardrobe_shares").update({status:"revoked",revoked_at:new Date().toISOString()}).eq("id",row.id);if(error)throw error;await renderShareCenter();}catch(e){alert("撤销失败："+e.message);btn.disabled=false;}});
+        line.appendChild(btn);
+      }
+      outgoing.appendChild(line);
+    }
+    if (!(outRes.data||[]).length) outgoing.textContent="还没有发出分享邀请。";
+    for (const row of inRes.data || []) {
+      const line=document.createElement("div");line.className="share-row";
+      const info=document.createElement("span");info.textContent=(row.item_id?"单品分享":"穿搭分享")+" · 来自 "+String(row.owner_id).slice(0,8)+" · "+(stateText[row.status]||row.status);line.appendChild(info);
+      if(row.status==="pending"){
+        const btn=document.createElement("button");btn.type="button";btn.textContent="接受邀请";
+        btn.addEventListener("click",async()=>{btn.disabled=true;try{const {error}=await wardrobeAuth.from("private_wardrobe_shares").update({recipient_user_id:wardrobeUser.id,status:"accepted",accepted_at:new Date().toISOString()}).eq("id",row.id);if(error)throw error;await renderShareCenter();}catch(e){alert("接受失败："+e.message);btn.disabled=false;}});
+        line.appendChild(btn);
+      }
+      incoming.appendChild(line);
+      if(row.status==="accepted"){
+        try {
+          const table=row.item_id?"private_wardrobe_items":"private_wardrobe_outfits";
+          const recordId=row.item_id||row.outfit_id;
+          const {data,error}=await wardrobeAuth.from(table).select("id,data").eq("id",String(recordId)).maybeSingle();
+          if(error)throw error;
+          if(data){
+            const d=data.data||{}, card=document.createElement("div");card.className="share-item-card";
+            const img=document.createElement("img");
+            const path=row.item_id?d.imagePath:d.photoPath;
+            if(path){try{const blob=await downloadPrivateImage(path);img.src=URL.createObjectURL(blob);}catch(e){img.alt="图片暂不可用";}}
+            else img.alt="暂无图片";
+            const meta=document.createElement("div"),title=document.createElement("strong"),small=document.createElement("small");
+            title.textContent=d.name||d.title||"分享内容";
+            small.textContent=(row.item_id?"单品":"穿搭")+" · 由对方分享给你";
+            meta.append(title,small);card.append(img,meta);incoming.appendChild(card);
+          }
+        } catch(e) {
+          const note=document.createElement("small");note.textContent="内容读取失败："+e.message;incoming.appendChild(note);
+        }
+      }
+    }
+    if (!(inRes.data||[]).length) incoming.textContent="暂时没有发给你的邀请。";
+    status.textContent="分享中心已同步。接受邀请后才能看到对方分享的具体内容。";
+  } catch(e) {
+    status.textContent="分享中心加载失败："+(e.message||"请稍后重试");
+  }
+}
+
 async function showWardrobe(category) {
   activeCategory = category;
   showPage("wardrobePage");
@@ -742,6 +841,7 @@ async function showWardrobe(category) {
   ).sort((a,b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
   $("emptyMessage").classList.toggle("hidden", items.length > 0);
   $("emptyMessage").textContent = items.length ? "" : "这里还没有衣物，点击添加开始建立你的衣橱。";
+  await renderShareCenter();
   for (const item of items) {
     const card = document.createElement("div"); card.className = "saved-card";
     const img = document.createElement("img");
@@ -760,7 +860,9 @@ async function showWardrobe(category) {
       try { await deleteRecord(item.id); await renderHomeDashboard(); await showWardrobe(category); }
       catch(e) { alert("删除失败："+(e.message || "请重试")); del.disabled = false; }
     });
-    card.append(img,name,info,edit,del); $("savedGrid").appendChild(card);
+    const share=document.createElement("button");share.type="button";share.className="delete-btn share-action";share.textContent="分享这件单品";
+    share.addEventListener("click",async()=>{share.disabled=true;try{await createWardrobeShare("item",item.id);}catch(e){alert("分享失败："+e.message);}finally{share.disabled=false;}});
+    card.append(img,name,info,edit,del,share); $("savedGrid").appendChild(card);
   }
 }
 $("wardrobeSearch").addEventListener("input", () => showWardrobe(activeCategory));
@@ -931,9 +1033,11 @@ function makeLookCard(look, itemMap) {
   const note = document.createElement("small");
   const names = (look.itemIds || []).map(id => itemMap.get(id)?.name).filter(Boolean);
   note.textContent = [look.modelName ? `模特：${look.modelName}` : "", look.note, names.length ? names.join("、") : "", new Date(look.createdAt || Date.now()).toLocaleDateString()].filter(Boolean).join(" · ");
+  const share = document.createElement("button"); share.className="delete-btn share-action"; share.textContent="分享这套穿搭";
+  share.addEventListener("click",async()=>{share.disabled=true;try{await createWardrobeShare("outfit",look.id);}catch(e){alert("分享失败："+e.message);}finally{share.disabled=false;}});
   const del = document.createElement("button"); del.className = "delete-btn"; del.textContent = "删除作品";
   del.addEventListener("click", async () => { if (!confirm("确定删除这套穿搭作品吗？")) return; await deleteOutfit(look.id); renderPortfolio(); });
-  card.append(title,note,del); return card;
+  card.append(title,note,share,del); return card;
 }
 async function renderPortfolio() {
   const host = $("portfolioGrid"); if (!host) return;
